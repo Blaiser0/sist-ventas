@@ -1,0 +1,17 @@
+{
+  "date": "2026-11-01T22:39:36.972Z",
+  "tests": [
+    {
+      "name": "Boleta: nombre/DNI opcionales; factura: nombre o RUC obligatorio y formatos validados",
+      "status": "Aprobado"
+    },
+    {
+      "name": "Comprobante persistido, firmado y sincronizado sin duplicarse; legado conservado",
+      "status": "Aprobado"
+    },
+    {
+      "name": "Factura inválida revierte venta, stock, pago y cola; nombre solo o RUC solo aceptados",
+      "status": "Aprobado"
+    }
+  ]
+}

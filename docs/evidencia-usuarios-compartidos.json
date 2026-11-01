@@ -1,0 +1,28 @@
+{
+  "date": "2026-11-01T22:39:50.077Z",
+  "tests": [
+    {
+      "name": "Crear una vez en caja A, descargar en B, login y venta offline después de reiniciar B",
+      "status": "Aprobado"
+    },
+    {
+      "name": "Publicar cuenta local existente sin cambiar contraseña y detectar colisiones explícitas",
+      "status": "Aprobado"
+    },
+    {
+      "name": "Autorización central, cambios de estado, sesión revocada y descarga automática",
+      "status": "Aprobado"
+    },
+    {
+      "name": "Directorio firmado: rechazo de manipulación y de versiones antiguas",
+      "status": "Aprobado"
+    }
+  ],
+  "offlineLoginAndSale": true,
+  "crossBranch": true,
+  "distinctDeviceCredentials": true,
+  "promotionPreservedPassword": true,
+  "collisionNeedsExplicitAdoption": true,
+  "centralAdminRequired": true,
+  "revocationAppliedAfterDownload": true
+}

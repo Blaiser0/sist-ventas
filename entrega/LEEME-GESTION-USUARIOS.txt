@@ -1,0 +1,24 @@
+ACTUALIZACION: MODIFICAR, ELIMINAR Y CERRAR SESION - 01/11/2026
+
+Instalar en la laptop servidor y en cada laptop cajera:
+1. Detener central/cajas con Ctrl+C en sus terminales.
+2. Extraer este ZIP en la carpeta del proyecto, reemplazando el codigo.
+3. No borrar ni reemplazar data o config. El ZIP no incluye bases ni claves.
+4. Reiniciar con los mismos comandos, variables TLS y archivo --config de cada equipo.
+5. Recargar el navegador con Ctrl+F5 e iniciar sesion otra vez.
+No requiere importar la caja de nuevo ni migrar su cifrado. Sin dependencias nuevas.
+
+COMO USAR:
+- Administrador > Usuarios: cada fila tiene Modificar y Eliminar.
+- Modificar: nombre, usuario, rol y nueva contrasena opcional.
+  Dejar contrasena vacia conserva la actual.
+- Eliminar: quita acceso y oculta la cuenta, conservando ventas y auditoria.
+- Cuentas compartidas: completar autorizacion de administrador central antes
+  de modificar/eliminar. Las demas cajas reciben el cambio al conectarse.
+- No se permite eliminar la cuenta propia conectada ni dejar sin administrador
+  activo la caja. Los nombres eliminados quedan reservados para mantener trazabilidad.
+- Cerrar sesion: boton en el encabezado superior, tambien visible en pantallas pequenas.
+- Cambiar usuario/rol/contrasena invalida las sesiones anteriores al recibir el cambio.
+
+Pruebas de regresion: 31 aprobadas, 0 fallos.
+Manual: docs/Usuarios_Compartidos.md

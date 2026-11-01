@@ -1,0 +1,17 @@
+{
+  "date": "2026-11-01T22:40:01.435Z",
+  "tests": [
+    {
+      "name": "Modificar y eliminar cuenta local: invalida sesión, conserva ventas y protege administrador",
+      "status": "Aprobado"
+    },
+    {
+      "name": "Edición y eliminación central se propagan, revocan sesiones y mantienen historial",
+      "status": "Aprobado"
+    },
+    {
+      "name": "Administrador cierra sesión: cookie caducada y token anterior rechazado",
+      "status": "Aprobado"
+    }
+  ]
+}

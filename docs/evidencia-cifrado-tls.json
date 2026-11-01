@@ -1,0 +1,38 @@
+{
+  "date": "2026-11-01T22:39:33.466Z",
+  "tests": [
+    {
+      "name": "Base persistente cifrada: SQLite normal, clave ausente y clave errónea rechazados",
+      "status": "Aprobado"
+    },
+    {
+      "name": "Migración de SQLite en claro: filas conservadas y respaldo cifrado",
+      "status": "Aprobado"
+    },
+    {
+      "name": "Sincronización HTTPS real con CA validada y rechazo de CA/hostname incorrectos",
+      "status": "Aprobado"
+    }
+  ],
+  "encryption": {
+    "engine": "SQLite3MultipleCiphers",
+    "cipher": "chacha20",
+    "plainHeader": false,
+    "wrongKeyRejected": true,
+    "noKeyRejected": true,
+    "reopenedSalePreserved": true
+  },
+  "migration": {
+    "preserved": true,
+    "encryptedBackup": true
+  },
+  "tls": {
+    "protocol": "TLSv1.3",
+    "certificateValidated": true,
+    "untrustedCaRejected": true,
+    "wrongHostnameRejected": true,
+    "httpRejected": true,
+    "sales": 5,
+    "unique": 5
+  }
+}

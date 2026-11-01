@@ -1,0 +1,19 @@
+{
+  "date": "2026-10-15T22:43:22.825Z",
+  "scope": "Base aislada en memoria, sin cambios a ventas reales",
+  "findings": {
+    "normalizedPaymentCanChange": {
+      "reproduced": true,
+      "paymentTable": 1,
+      "signedEnvelopeCash": 1000,
+      "envelopeSignatureStillValid": true,
+      "threat": "Requiere acceso de escritura directo a SQLite; no es una operación expuesta al cajero por la API"
+    },
+    "repeatedLocalCheckoutCreatesNewSale": {
+      "reproduced": true,
+      "saleCount": 2,
+      "scenario": "Repetición de la misma solicitud de cierre tras pérdida hipotética del acuse local; no se simula aquí la pérdida HTTP",
+      "note": "La idempotencia existente sí cubre el reenvío caja-central del mismo UUID"
+    }
+  }
+}

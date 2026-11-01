@@ -1,0 +1,23 @@
+{
+  "date": "2026-10-16T00:13:48.424Z",
+  "results": [
+    {
+      "path": "data/caja-01.sqlite",
+      "status": "Migrada; todas las filas conservadas; apertura cifrada verificada",
+      "backup": "data/caja-01.sqlite.pre-encryption.1792109627838.aesgcm",
+      "plainHeader": false
+    },
+    {
+      "path": "data/caja-02.sqlite",
+      "status": "Migrada; todas las filas conservadas; apertura cifrada verificada",
+      "backup": "data/caja-02.sqlite.pre-encryption.1792109628037.aesgcm",
+      "plainHeader": false
+    },
+    {
+      "path": "data/central.sqlite",
+      "status": "Migrada; todas las filas conservadas; apertura cifrada verificada",
+      "backup": "data/central.sqlite.pre-encryption.1792109628233.aesgcm",
+      "plainHeader": false
+    }
+  ]
+}

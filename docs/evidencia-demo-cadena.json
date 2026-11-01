@@ -1,0 +1,96 @@
+{
+  "date": "2026-10-16T00:38:19.935Z",
+  "status": "Aprobado",
+  "boxes": [
+    {
+      "device": "lima-norte-caja-01",
+      "branch": "lima-norte",
+      "url": "http://127.0.0.1:3201",
+      "connected": true,
+      "sales": 0,
+      "pending": 0,
+      "encrypted": true
+    },
+    {
+      "device": "lima-norte-caja-02",
+      "branch": "lima-norte",
+      "url": "http://127.0.0.1:3202",
+      "connected": true,
+      "sales": 0,
+      "pending": 0,
+      "encrypted": true
+    },
+    {
+      "device": "lima-norte-caja-03",
+      "branch": "lima-norte",
+      "url": "http://127.0.0.1:3203",
+      "connected": true,
+      "sales": 0,
+      "pending": 0,
+      "encrypted": true
+    },
+    {
+      "device": "lima-norte-caja-04",
+      "branch": "lima-norte",
+      "url": "http://127.0.0.1:3204",
+      "connected": true,
+      "sales": 0,
+      "pending": 0,
+      "encrypted": true
+    },
+    {
+      "device": "lima-norte-caja-05",
+      "branch": "lima-norte",
+      "url": "http://127.0.0.1:3205",
+      "connected": true,
+      "sales": 0,
+      "pending": 0,
+      "encrypted": true
+    },
+    {
+      "device": "arequipa-caja-01",
+      "branch": "arequipa",
+      "url": "http://127.0.0.1:3206",
+      "connected": true,
+      "sales": 0,
+      "pending": 0,
+      "encrypted": true
+    },
+    {
+      "device": "arequipa-caja-02",
+      "branch": "arequipa",
+      "url": "http://127.0.0.1:3207",
+      "connected": true,
+      "sales": 0,
+      "pending": 0,
+      "encrypted": true
+    },
+    {
+      "device": "arequipa-caja-03",
+      "branch": "arequipa",
+      "url": "http://127.0.0.1:3208",
+      "connected": true,
+      "sales": 0,
+      "pending": 0,
+      "encrypted": true
+    },
+    {
+      "device": "arequipa-caja-04",
+      "branch": "arequipa",
+      "url": "http://127.0.0.1:3209",
+      "connected": true,
+      "sales": 0,
+      "pending": 0,
+      "encrypted": true
+    },
+    {
+      "device": "arequipa-caja-05",
+      "branch": "arequipa",
+      "url": "http://127.0.0.1:3210",
+      "connected": true,
+      "sales": 0,
+      "pending": 0,
+      "encrypted": true
+    }
+  ]
+}

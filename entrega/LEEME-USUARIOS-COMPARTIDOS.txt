@@ -1,0 +1,42 @@
+ACTUALIZACION DE USUARIOS COMPARTIDOS - 01/11/2026
+
+1. Detener la central y las cajas con Ctrl+C en sus terminales.
+2. Copiar el ZIP a la laptop servidor y a cada laptop cajera.
+3. Extraer su contenido en la carpeta del proyecto (la que contiene package.json).
+   Reemplazar los archivos de codigo cuando Windows lo solicite.
+   NO borrar ni copiar sobre las carpetas data o config de cada instalacion.
+   El paquete no contiene bases, claves, credenciales de caja ni configuraciones.
+4. Reiniciar central y cajas con SUS MISMOS comandos, variables TLS y archivos
+   --config que ya utilizaban. No repetir box:import ni secure:migrate.
+   No hay dependencias nuevas en esta actualizacion.
+5. Recargar el navegador con Ctrl+F5 e iniciar sesion de nuevo.
+
+PARA COMPARTIR LA CUENTA QUE YA CREASTE EN LA LAPTOP 2:
+- En esa caja, entrar como administrador local y abrir Usuarios.
+- En Autorizacion de administracion central, escribir las credenciales de
+  administrador DE LA CENTRAL. En la demostracion: admin / Admin2026!
+  (si fueron cambiadas, usar las credenciales actuales).
+- En la fila del usuario local pulsar Compartir esta cuenta y confirmar.
+  Se conserva su contrasena actual.
+- En la otra caja/sucursal, entrar como administrador y pulsar
+  Actualizar cuentas desde central; debe estar conectada.
+- Cerrar sesion e iniciar con el usuario compartido y su misma contrasena.
+- Una vez descargado, podra entrar offline aunque se reinicie la caja.
+
+PARA NUEVAS CUENTAS:
+- Usuarios > Crear usuario > Compartido: todas las cajas de la cadena.
+- Completar datos y autorizar con administrador central.
+- Las demas cajas descargan automaticamente al conectarse (normalmente 5 s).
+
+SI EXISTE UN USUARIO LOCAL CON EL MISMO NOMBRE:
+- No se sobrescribe automaticamente.
+- La pantalla muestra el conflicto. Usar cuenta de central requiere
+  confirmacion y autorizacion: adopta contrasena/permisos centrales y conserva
+  el historial local.
+
+Los usuarios iniciales admin y cajero siguen siendo locales.
+La baja de un usuario llega a una caja desconectada cuando vuelve a conectar;
+no hay revocacion instantanea sin red.
+
+Manual completo: docs/Usuarios_Compartidos.md
+Pruebas: npm.cmd test (28 aprobadas en la regresion de esta entrega).

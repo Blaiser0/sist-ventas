@@ -1,0 +1,24 @@
+ACTUALIZACION DE COMPROBANTES - 01/11/2026
+
+1. Detener central y cajas con Ctrl+C.
+2. Extraer este ZIP en la carpeta del proyecto del servidor y de cada caja.
+3. Reemplazar codigo; NO borrar ni reemplazar data o config.
+4. Reiniciar con sus mismos comandos, variables TLS y archivos --config.
+5. Recargar con Ctrl+F5.
+Sin dependencias nuevas; no requiere regenerar claves, migrar cifrado ni importar cajas.
+
+En Punto de venta (cajero o administrador):
+- Boleta de venta: nombre y DNI opcionales. DNI de 8 digitos si se completa.
+- Factura: ingresar al menos nombre o RUC. Puede completar ambos.
+  RUC de 11 digitos si se completa.
+- Los datos quedan guardados en la venta, se sincronizan y aparecen al imprimir
+  o consultar el comprobante desde el historial.
+- Los comprobantes antiguos no se modifican.
+
+Formatos internos del prototipo, SIN VALIDEZ TRIBUTARIA. No se realiza emision
+electronica SUNAT ni consulta de existencia de DNI/RUC.
+
+Este paquete incluye tambien las actualizaciones previas de usuarios compartidos,
+edicion/eliminacion y cierre de sesion.
+Regresion completa: 34 pruebas aprobadas, cero fallos.
+Manual: docs/Comprobantes.md

@@ -1,0 +1,23 @@
+{
+  "date": "2026-10-16T00:16:54.380Z",
+  "central": "https://127.0.0.1:4100",
+  "status": "Aprobado",
+  "centralSales": 1,
+  "encryptedFiles": [
+    {
+      "name": "caja-01",
+      "plainSqliteHeader": false
+    },
+    {
+      "name": "caja-02",
+      "plainSqliteHeader": false
+    },
+    {
+      "name": "central",
+      "plainSqliteHeader": false
+    }
+  ],
+  "localSales": 1,
+  "connected": true,
+  "pending": 0
+}

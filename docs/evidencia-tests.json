@@ -1,0 +1,68 @@
+{
+  "date": "2026-11-01T22:39:54.497Z",
+  "node": "v24.15.0",
+  "tests": [
+    {
+      "name": "Venta offline, stock, importes, comprobante y persistencia después de reiniciar",
+      "status": "Aprobado",
+      "ms": 1186.7954
+    },
+    {
+      "name": "Validaciones, roles y rollback de transacciones incompletas",
+      "status": "Aprobado",
+      "ms": 367.05459999999994
+    },
+    {
+      "name": "Firma HMAC, venta inmutable, idempotencia y pérdida de respuesta",
+      "status": "Aprobado",
+      "ms": 655.4708
+    },
+    {
+      "name": "Central detenida realmente, reintento persistente, 100 ventas y recuperación automática",
+      "status": "Aprobado",
+      "ms": 1725.8501
+    },
+    {
+      "name": "Conflicto de inventario no elimina la cola ni guarda ventas parciales",
+      "status": "Aprobado",
+      "ms": 638.1052
+    },
+    {
+      "name": "Fallo de transporte después del commit central y backoff sin duplicación",
+      "status": "Aprobado",
+      "ms": 587.5533000000005
+    },
+    {
+      "name": "Dos cajas con archivos independientes y stock reservado por caja",
+      "status": "Aprobado",
+      "ms": 867.3725000000004
+    },
+    {
+      "name": "Rendimiento: 100 búsquedas de código y 30 cierres ACID",
+      "status": "Aprobado",
+      "ms": 328.6924999999992
+    },
+    {
+      "name": "Flujo HTTP completo: autenticación, permisos, venta offline e historial",
+      "status": "Aprobado",
+      "ms": 356.7495000000008
+    }
+  ],
+  "limitations": [
+    "No representa una prueba continua de 8 horas",
+    "Sin participantes de usabilidad",
+    "Cifrado/TLS verificados por la suite encryption-tls; ver evidencia separada"
+  ],
+  "recovery": {
+    "sales": 100,
+    "unique": 100,
+    "elapsedMs": 460.81119999999964
+  },
+  "performance": {
+    "scanCount": 100,
+    "p95ms": 0.0352999999995518,
+    "checkoutCount": 30,
+    "maxCheckoutMs": 1.810699999999997,
+    "scope": "Operaciones de dominio SQLite, catálogo de 12 productos, sin medir interacción UI"
+  }
+}
