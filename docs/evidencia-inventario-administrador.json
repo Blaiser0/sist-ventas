@@ -1,0 +1,16 @@
+{
+  "date": "2026-11-01",
+  "newTests": 3,
+  "newTestsPassed": 3,
+  "regression": {
+    "tests": 37,
+    "firstRunPassed": 36,
+    "firstRunFailed": 1,
+    "failure": "Conexión rechazada en una caja durante arranque simultáneo de diez procesos",
+    "failedScenarioRerun": "Aprobado: diez procesos, ventas offline y recuperación HTTPS"
+  },
+  "limitations": [
+    "Una computadora de ensayo; no diez laptops físicas",
+    "El inventario remoto corresponde al último reporte, no al estado actual de una caja desconectada"
+  ]
+}

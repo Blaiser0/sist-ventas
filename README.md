@@ -1,5 +1,7 @@
 # Nexo · Punto de venta Offline-First
 
+**Interfaz administrativa (01/11/2026):** oculta Punto de venta, retira el bloque ISO/IEC de Reportes e incorpora inventarios reportados por caja y cajero, con fechas, diferencias frente a central y caché offline. Ver [Inventario_Administrador.md](docs/Inventario_Administrador.md). Para varias laptops se debe actualizar central y todas las cajas conservando `data` y `config`.
+
 **Comprobantes (01/11/2026):** Punto de venta permite Boleta de venta (nombre/DNI opcionales) y Factura (al menos nombre o RUC). Guarda e imprime los datos como comprobantes internos sin validez tributaria. Ver [Comprobantes.md](docs/Comprobantes.md). Regresión completa: **34 pruebas aprobadas**.
 
 **Gestión de cuentas (01/11/2026):** Usuarios incorpora Modificar y Eliminar para cuentas locales/compartidas; mantiene historial mediante baja lógica. Cerrar sesión también está en el encabezado. Cambios de credenciales invalidan sesiones anteriores. Última regresión: **31 pruebas aprobadas, cero fallos**. Para varias laptops, actualizar servidor y cajas sin reemplazar data/config.

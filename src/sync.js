@@ -4,6 +4,8 @@ import { assertSaleIntegrity } from './domain.js';
 import {trustedAgent} from './tls.js';
 import {fetch} from 'undici';
 import {applyUserFeed} from './shared-users.js';
+import {captureInventory} from './inventory.js';
+import {sign} from './db.js';
 export class SyncEngine {
   constructor(db,url,key,{caPath}={}) { this.db=db; this.url=remoteAllowed(url).href.replace(/\/$/,''); this.key=key;this.agent=this.url.startsWith('https:')?trustedAgent(caPath):undefined; this.state={connected:false,running:false,paused:false,lastSuccess:null,lastError:null,durationMs:null}; }
   async request(path,options={}) { const device=this.db.prepare("SELECT value FROM settings WHERE name='local_device'").get()?.value;const response=await fetch(this.url+path,{...options,dispatcher:this.agent,headers:{Authorization:`Bearer ${this.key}`,'Content-Type':'application/json',...(device?{'X-POS-Device':device}:{})},signal:AbortSignal.timeout(3000)}); const data=await response.json(); if(!response.ok) { const e=Error(data.error||'Error central'); e.conflict=response.status===409;e.status=response.status; throw e; } return data; }
@@ -30,6 +32,7 @@ export class SyncEngine {
         }
       }
       await this.syncUsers();
+      await this.syncInventory();
     }catch(e){this.state.connected=false;this.state.lastError=e.message;}
     finally{this.state.running=false;this.state.durationMs=Date.now()-start;}
     return this.state;
@@ -38,6 +41,11 @@ export class SyncEngine {
     const device=this.db.prepare("SELECT value FROM settings WHERE name='local_device'").get()?.value;if(!device)return null;
     try{const feed=await this.request('/users'),result=applyUserFeed(this.db,feed,device,this.key,options);this.state.users={...result,lastSuccess:new Date().toISOString(),error:null};return result;}
     catch(e){this.state.users={...this.state.users,error:e.message};return null;}
+  }
+  async syncInventory(){
+    const device=this.db.prepare("SELECT value FROM settings WHERE name='local_device'").get()?.value;if(!device)return null;
+    try{const payload=captureInventory(this.db,device,{advance:true}),result=await this.request('/inventory/report',{method:'POST',body:JSON.stringify({payload,signature:sign(payload,this.key)})});if(result.accepted!==true||result.device!==device||result.sequence!==payload.sequence)throw Error('Acuse de inventario inválido');this.state.inventory={lastSuccess:new Date().toISOString(),error:null};return result;}
+    catch(e){this.state.inventory={...this.state.inventory,error:e.message};return null;}
   }
   start() { this.timer=setInterval(()=>this.tick(),5000); this.tick(); }
   stop() {clearInterval(this.timer);}

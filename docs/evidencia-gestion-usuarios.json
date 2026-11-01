@@ -1,5 +1,5 @@
 {
-  "date": "2026-11-01T22:40:01.435Z",
+  "date": "2026-11-01T23:14:28.346Z",
   "tests": [
     {
       "name": "Modificar y eliminar cuenta local: invalida sesión, conserva ventas y protege administrador",

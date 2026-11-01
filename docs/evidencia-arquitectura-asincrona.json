@@ -1,13 +1,13 @@
 {
-  "date": "2026-11-01T22:38:48.731Z",
+  "date": "2026-11-01T23:13:16.702Z",
   "status": "Aprobado",
   "scope": "Gateway HTTP real y SQLite en worker; no incluye renderizado ni impresión",
   "workerThread": true,
-  "heartbeatUnderPasswordLoadMaxMs": 24.170599999999922,
+  "heartbeatUnderPasswordLoadMaxMs": 46.9704999999999,
   "scanCount": 100,
-  "scanP95Ms": 1.468499999999949,
+  "scanP95Ms": 2.4070999999999003,
   "checkoutCount": 30,
-  "checkoutMaxMs": 5.943199999999933,
+  "checkoutMaxMs": 6.026699999999892,
   "salesPreserved": 30,
   "retryDidNotDuplicate": true
 }

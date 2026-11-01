@@ -1,53 +1,53 @@
 {
-  "date": "2026-11-01T22:39:38.744Z",
+  "date": "2026-11-01T23:14:01.828Z",
   "tests": [
     {
       "name": "Cobro idempotente persiste tras reapertura y rechaza contenido diferente",
       "status": "Aprobado",
-      "ms": 1194.3205
+      "ms": 1291.1962999999998
     },
     {
       "name": "Tablas confirmadas inmutables y detección de movimientos alterados",
       "status": "Aprobado",
-      "ms": 56.72260000000006
+      "ms": 57.52399999999989
     },
     {
       "name": "Pérdida HTTP local después del commit: reintento conserva una sola venta",
       "status": "Aprobado",
-      "ms": 366.2501
+      "ms": 374.85350000000017
     },
     {
       "name": "Motor continuo: caída real del listener y recuperación automática de 100 ventas",
       "status": "Aprobado",
-      "ms": 5932.2039
+      "ms": 6180.561000000001
     },
     {
       "name": "HTTP: 100 consultas de estado y 30 cierres persistentes con historial",
       "status": "Aprobado",
-      "ms": 445.35689999999977
+      "ms": 679.8159000000005
     },
     {
       "name": "Windows DPAPI: clave recuperable sin archivo de clave en claro",
       "status": "Aprobado",
-      "ms": 1312.1406000000006
+      "ms": 1551.3549000000003
     },
     {
       "name": "Cliente conserva intento tras respuesta perdida y lo recupera sin duplicar",
       "status": "Aprobado",
-      "ms": 59.30789999999979
+      "ms": 102.34269999999924
     },
     {
       "name": "Caja de ensayo: reinicio real conserva venta y no activa sincronización",
       "status": "Aprobado",
-      "ms": 1727.8989000000001
+      "ms": 1889.2137999999995
     }
   ],
-  "continuousRecoveryMs": 4875.1268,
+  "continuousRecoveryMs": 5093.3429,
   "httpPerformance": {
     "queries": 100,
-    "p95ms": 1.1394000000000233,
+    "p95ms": 2.1057999999993626,
     "closings": 30,
-    "maxCloseMs": 4.683800000000701,
+    "maxCloseMs": 7.570799999999508,
     "scope": "API HTTP y SQLite; no incluye renderizado del navegador ni impresión"
   },
   "dpapi": "Protección y recuperación verificadas bajo el usuario Windows actual"

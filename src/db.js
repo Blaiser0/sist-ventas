@@ -80,6 +80,8 @@ export function openDb(path,{encryptionKey}={}) {
     CREATE TABLE IF NOT EXISTS registers(id TEXT PRIMARY KEY,branch_id TEXT NOT NULL REFERENCES branches(id),name TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS settings(name TEXT PRIMARY KEY,value TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS device_credentials(device TEXT PRIMARY KEY REFERENCES registers(id),sync_key TEXT NOT NULL,active INTEGER NOT NULL DEFAULT 1);
+    CREATE TABLE IF NOT EXISTS inventory_reports(device TEXT PRIMARY KEY REFERENCES registers(id),sequence INTEGER NOT NULL,payload TEXT NOT NULL,signature TEXT NOT NULL,received_at TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS inventory_cache(owner TEXT PRIMARY KEY,payload TEXT NOT NULL,received_at TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS categories(name TEXT PRIMARY KEY);
     CREATE TABLE IF NOT EXISTS products(id TEXT PRIMARY KEY,barcode TEXT UNIQUE NOT NULL,name TEXT NOT NULL,category TEXT NOT NULL REFERENCES categories(name),price INTEGER NOT NULL CHECK(price>=0),active INTEGER NOT NULL DEFAULT 1);
     CREATE TABLE IF NOT EXISTS stocks(device TEXT NOT NULL REFERENCES registers(id),product_id TEXT NOT NULL REFERENCES products(id),quantity INTEGER NOT NULL CHECK(quantity>=0),PRIMARY KEY(device,product_id));

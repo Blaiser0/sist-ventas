@@ -3,7 +3,7 @@ import {request} from 'node:http';
 import {readFileSync} from 'node:fs';
 import {serve,json} from './http.js';
 
-const assets={'/':['index.html','text/html'],'/app.js':['app.js','text/javascript'],'/users.js':['users.js','text/javascript'],'/cashier.js':['cashier.js','text/javascript'],'/checkout.js':['checkout.js','text/javascript'],'/receipt-fields.js':['receipt-fields.js','text/javascript'],'/style.css':['style.css','text/css'],'/cashier.css':['cashier.css','text/css']};
+const assets={'/':['index.html','text/html'],'/app.js':['app.js','text/javascript'],'/users.js':['users.js','text/javascript'],'/inventory.js':['inventory.js','text/javascript'],'/cashier.js':['cashier.js','text/javascript'],'/checkout.js':['checkout.js','text/javascript'],'/receipt-fields.js':['receipt-fields.js','text/javascript'],'/style.css':['style.css','text/css'],'/cashier.css':['cashier.css','text/css']};
 export async function startAsyncBox(options={}){
   const {port=3100,...businessOptions}=options;
   // Los flags del ejecutable/runner pueden no ser válidos para un Worker.

@@ -1,0 +1,27 @@
+ACTUALIZACION ADMINISTRADOR E INVENTARIOS - 01/11/2026
+
+1. Detener central y cajas con Ctrl+C.
+2. Extraer el ZIP en la carpeta del proyecto del servidor y de CADA caja.
+3. Reemplazar codigo; NO borrar ni reemplazar data o config.
+4. Reiniciar con sus mismos comandos, variables TLS y archivos --config.
+5. Recargar el navegador con Ctrl+F5.
+No hay dependencias nuevas. Las tablas nuevas se crean al arrancar.
+No regenerar claves ni importar otra vez las cajas.
+
+ADMINISTRADOR:
+- Punto de venta oculto, tambien para atajos F2/F8.
+- Reportes: resumen de ventas locales y CSV, sin el bloque ISO/IEC.
+- Inventario: cantidades registradas por caja, sucursal y cajeros asociados.
+  No se duplica el stock por cada usuario de una misma caja.
+
+PARA VER LAS OTRAS LAPTOPS:
+- Dejar que todas sincronicen con central.
+- En Inventario, si la vista es limitada, desplegar la consulta con
+  administrador central, ingresar sus credenciales y pulsar Actualizar.
+- Las cajas sin reporte no muestran cantidades ficticias.
+- Si una caja esta desconectada, su ultimo reporte puede estar desactualizado.
+  La pantalla indica fechas y cuando usa una copia de la ultima consulta.
+- El inventario de esta caja se lee directamente de su base local.
+
+Incluye las actualizaciones previas de usuarios y comprobantes.
+Manual: docs/Inventario_Administrador.md

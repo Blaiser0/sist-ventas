@@ -13,6 +13,7 @@ import {isMainThread} from 'node:worker_threads';
 import {startAsyncBox} from './async-box.js';
 import {applyUserFeed} from './shared-users.js';
 import {changeLocalUser} from './user-management.js';
+import {inventoryForAdmin} from './inventory.js';
 export function localServer({device='caja-01',port=3100,path=`data/${device}.sqlite`,key=secret(),central='https://127.0.0.1:4100',sync=true,provision,caPath}={}) {
   if(!validId(device))throw Error('Identificador de caja inválido');
   const db=openDb(path);if(provision)provisionRegister(db,{...provision,device});
@@ -23,7 +24,7 @@ export function localServer({device='caja-01',port=3100,path=`data/${device}.sql
     if(!['127.0.0.1','localhost'].includes((req.headers.host||'').split(':')[0])) return json(res,403,{error:'Host no autorizado'});
     if(req.headers.origin && req.headers.origin!==`http://127.0.0.1:${server.address().port}` && req.headers.origin!==`http://localhost:${server.address().port}`) return json(res,403,{error:'Origen no autorizado'});
     if(!url.pathname.startsWith('/api/')) {
-      const files={'/':['index.html','text/html'],'/app.js':['app.js','text/javascript'],'/users.js':['users.js','text/javascript'],'/cashier.js':['cashier.js','text/javascript'],'/checkout.js':['checkout.js','text/javascript'],'/receipt-fields.js':['receipt-fields.js','text/javascript'],'/style.css':['style.css','text/css'],'/cashier.css':['cashier.css','text/css']}; const file=files[url.pathname];
+      const files={'/':['index.html','text/html'],'/app.js':['app.js','text/javascript'],'/users.js':['users.js','text/javascript'],'/inventory.js':['inventory.js','text/javascript'],'/cashier.js':['cashier.js','text/javascript'],'/checkout.js':['checkout.js','text/javascript'],'/receipt-fields.js':['receipt-fields.js','text/javascript'],'/style.css':['style.css','text/css'],'/cashier.css':['cashier.css','text/css']}; const file=files[url.pathname];
       if(!file) return json(res,404,{error:'No encontrado'});
       res.writeHead(200,{'Content-Type':file[1]+'; charset=utf-8','Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'",'X-Content-Type-Options':'nosniff'});return res.end(readFileSync(new URL('../public/'+file[0],import.meta.url)));
     }
@@ -35,6 +36,7 @@ export function localServer({device='caja-01',port=3100,path=`data/${device}.sql
       if(!authenticated){await engine.syncUsers();user=db.prepare('SELECT * FROM users WHERE username=? AND active=1').get(name);authenticated=user&&checkPassword(String(data.password||''),user.password);}
       if(!authenticated) {const count=(f?.count||0)+1;failures.set(name,{count,until:count>=5?Date.now()+60000:0});return json(res,401,{error:'Credenciales incorrectas'});}
       failures.delete(name); const token=randomBytes(32).toString('hex');sessions.set(token,{id:user.id,expires:Date.now()+12*3600000,fingerprint:sign({password:user.password,username:user.username,role:user.role},key)});audit(db,user.username,'inicio_sesion',{device});
+      if(user.role==='cajero')db.prepare("INSERT INTO settings VALUES ('last_cashier',?) ON CONFLICT(name) DO UPDATE SET value=excluded.value").run(user.id);
       res.setHeader('Set-Cookie',`pos_${device}=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=43200`);return json(res,200,{ok:true});
     }
     const token=req.headers.cookie?.split(/;\s*/).find(value=>value.startsWith(`pos_${device}=`))?.slice(device.length+5),session=sessions.get(token);
@@ -47,6 +49,10 @@ export function localServer({device='caja-01',port=3100,path=`data/${device}.sql
     if(url.pathname==='/api/logout') {sessions.delete(token);res.setHeader('Set-Cookie',`pos_${device}=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0`);return json(res,200,{ok:true});}
     if(url.pathname==='/api/state') return json(res,200,{user,device,branch,centralUrl:central,products:catalog(db,device),sales:sales(db,key),sync:engine.state,queue:db.prepare('SELECT * FROM outbox').all(),conflicts:db.prepare('SELECT * FROM conflicts ORDER BY id DESC LIMIT 100').all(),movements:db.prepare('SELECT * FROM movements ORDER BY created_at DESC LIMIT 200').all(),branches:db.prepare('SELECT * FROM branches').all(),registers:db.prepare('SELECT * FROM registers').all(),users:user.role==='administrador'?db.prepare('SELECT u.id,u.username,u.name,u.role,u.active,l.central_id FROM users u LEFT JOIN shared_user_links l ON l.local_id=u.id WHERE NOT EXISTS (SELECT 1 FROM deleted_users d WHERE d.user_id=u.id)').all():[],userConflicts:user.role==='administrador'?db.prepare('SELECT * FROM user_conflicts ORDER BY username').all():[],audit:user.role==='administrador'?db.prepare('SELECT * FROM audit ORDER BY id DESC LIMIT 100').all():[]});
     if(url.pathname==='/api/status')return json(res,200,{sync:engine.state});
+    if(url.pathname==='/api/inventory'&&['GET','POST'].includes(req.method)){
+      admin();const input=req.method==='POST'?await body(req):{};
+      try{return json(res,200,await inventoryForAdmin(db,engine,device,user.id,{management:input.management}));}catch(e){return json(res,e.status||503,{error:e.message});}
+    }
     if(url.pathname==='/api/products/lookup'&&req.method==='GET'){
       const code=url.searchParams.get('code')||'';if(!code||code.length>64)throw Error('Código inválido');
       const product=db.prepare('SELECT p.*,s.quantity stock FROM products p JOIN stocks s ON s.product_id=p.id WHERE p.barcode=? AND p.active=1 AND s.device=?').get(code,device);

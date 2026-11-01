@@ -1,5 +1,5 @@
 {
-  "date": "2026-11-01T22:39:50.077Z",
+  "date": "2026-11-01T23:14:14.213Z",
   "tests": [
     {
       "name": "Crear una vez en caja A, descargar en B, login y venta offline después de reiniciar B",

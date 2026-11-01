@@ -1,51 +1,51 @@
 {
-  "date": "2026-11-01T22:39:54.497Z",
+  "date": "2026-11-01T23:14:19.832Z",
   "node": "v24.15.0",
   "tests": [
     {
       "name": "Venta offline, stock, importes, comprobante y persistencia después de reiniciar",
       "status": "Aprobado",
-      "ms": 1186.7954
+      "ms": 1385.2377
     },
     {
       "name": "Validaciones, roles y rollback de transacciones incompletas",
       "status": "Aprobado",
-      "ms": 367.05459999999994
+      "ms": 391.5494000000001
     },
     {
       "name": "Firma HMAC, venta inmutable, idempotencia y pérdida de respuesta",
       "status": "Aprobado",
-      "ms": 655.4708
+      "ms": 633.7031000000002
     },
     {
       "name": "Central detenida realmente, reintento persistente, 100 ventas y recuperación automática",
       "status": "Aprobado",
-      "ms": 1725.8501
+      "ms": 1947.4312
     },
     {
       "name": "Conflicto de inventario no elimina la cola ni guarda ventas parciales",
       "status": "Aprobado",
-      "ms": 638.1052
+      "ms": 834.6343999999999
     },
     {
       "name": "Fallo de transporte después del commit central y backoff sin duplicación",
       "status": "Aprobado",
-      "ms": 587.5533000000005
+      "ms": 796.0198
     },
     {
       "name": "Dos cajas con archivos independientes y stock reservado por caja",
       "status": "Aprobado",
-      "ms": 867.3725000000004
+      "ms": 1221.0407999999998
     },
     {
       "name": "Rendimiento: 100 búsquedas de código y 30 cierres ACID",
       "status": "Aprobado",
-      "ms": 328.6924999999992
+      "ms": 502.53739999999925
     },
     {
       "name": "Flujo HTTP completo: autenticación, permisos, venta offline e historial",
       "status": "Aprobado",
-      "ms": 356.7495000000008
+      "ms": 519.1019999999999
     }
   ],
   "limitations": [
@@ -56,13 +56,13 @@
   "recovery": {
     "sales": 100,
     "unique": 100,
-    "elapsedMs": 460.81119999999964
+    "elapsedMs": 510.9345999999996
   },
   "performance": {
     "scanCount": 100,
-    "p95ms": 0.0352999999995518,
+    "p95ms": 0.05389999999988504,
     "checkoutCount": 30,
-    "maxCheckoutMs": 1.810699999999997,
+    "maxCheckoutMs": 5.866899999999987,
     "scope": "Operaciones de dominio SQLite, catálogo de 12 productos, sin medir interacción UI"
   }
 }
