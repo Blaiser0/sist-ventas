@@ -1,0 +1,12 @@
+import {readFileSync} from 'node:fs';
+export function parseCsv(text){const rows=[];let row=[],cell='',quote=false;for(let i=0;i<text.length;i++){const c=text[i];if(c==='"'){if(quote&&text[i+1]==='"'){cell+='"';i++;}else quote=!quote;}else if(c===','&&!quote){row.push(cell);cell='';}else if(c==='\n'&&!quote){row.push(cell.replace(/\r$/,''));rows.push(row);row=[];cell='';}else cell+=c;}if(cell||row.length){row.push(cell);rows.push(row);}const headers=rows.shift();return rows.filter(r=>r.length===headers?.length).map(r=>Object.fromEntries(headers.map((h,i)=>[h,r[i]])));}
+export function salesIntegrity(rows){const sales=rows.filter(r=>['VENTA','WARM_VENTA'].includes(r.label)&&r.success==='true'),ids=sales.map(r=>r.responseMessage?.match(/^SALE_UUID:([0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})$/i)?.[1]).filter(Boolean);return {samples:sales.length,validIds:ids.length,uniqueIds:new Set(ids).size,passed:sales.length>0&&ids.length===sales.length&&new Set(ids).size===ids.length};}
+export function evaluate(path,{sale=false,duration,users}){
+ const all=parseCsv(readFileSync(path,'utf8')),expected=sale?['VENTA']:['ESTADO','PRODUCTO'],operations={};
+ for(const label of expected){const rows=all.filter(x=>x.label===label),times=rows.map(x=>Number(x.elapsed)).sort((a,b)=>a-b),stamps=rows.map(x=>Number(x.timeStamp)),valid=rows.length>0&&times.every(n=>Number.isFinite(n)&&n>=0)&&stamps.every(Number.isFinite);const span=valid?(stamps.reduce((a,b)=>Math.max(a,b),-Infinity)-stamps.reduce((a,b)=>Math.min(a,b),Infinity))/1000:0;
+  const errors=rows.filter(x=>x.success!=='true').length,p95=valid?times[Math.ceil(times.length*.95)-1]:null;
+  operations[label]={samples:rows.length,threads:new Set(rows.map(x=>x.threadName)).size,maxActiveThreads:rows.reduce((n,x)=>Math.max(n,Number(x.allThreads)||0),0),errors,errorPercent:rows.length?errors/rows.length*100:null,p95Ms:p95,maxMs:valid?times.at(-1):null,spanSeconds:span,throughputPerSecond:span>0?rows.length/span:null,passed:valid&&span>=duration-2&&p95<=(sale?3000:2000)&&errors/rows.length<=.01};
+ }
+ const loginErrors=all.filter(x=>x.label==='LOGIN'&&x.success!=='true').length;
+ return {operations,loginErrors,users,durationSeconds:duration,warmupSeconds:20,...(sale?{salesIntegrity:salesIntegrity(all)}:{}),passed:Object.values(operations).every(x=>x.passed)&&loginErrors===0&&(!sale||salesIntegrity(all).passed)};
+}

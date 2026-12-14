@@ -1,0 +1,147 @@
+name: NEXO independent quality
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 7 * * *' # 02:00 America/Lima
+permissions:
+  contents: read
+concurrency:
+  group: quality-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+env:
+  QUALITY_MODE: ${{ (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule') && 'full' || 'partial' }}
+jobs:
+  reliability:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      QUALITY_REPORT_DIR: quality/reports/ci/reliability
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '24.15.0'
+          cache: npm
+      - run: npm ci
+      - run: node quality/run-tests.mjs self
+      - run: node quality/run-tests.mjs reliability
+      - name: Publicar siempre evidencia
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: quality-reliability
+          path: quality/reports/ci/reliability
+          if-no-files-found: error
+          retention-days: 30
+  performance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      QUALITY_REPORT_DIR: quality/reports/ci/performance
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '24.15.0'
+          cache: npm
+      - uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00 # v4.7.1
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: npm ci
+      - run: bash quality/install-jmeter.sh
+      - name: Ejecutar planes independientes
+        shell: bash
+        run: |
+          if [[ "$QUALITY_MODE" == full ]]; then
+            node quality/performance/run.mjs --full
+          else
+            node quality/performance/run.mjs
+          fi
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: quality-performance
+          path: quality/reports/ci/performance
+          if-no-files-found: error
+          retention-days: 30
+  security:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      QUALITY_REPORT_DIR: quality/reports/ci/security
+      QUALITY_BROWSER: /usr/bin/google-chrome
+      QUALITY_ZAP_IMAGE: ghcr.io/zaproxy/zaproxy:2.16.1
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '24.15.0'
+          cache: npm
+      - run: npm ci
+      - name: SQL, XSS y acceso
+        run: node quality/run-tests.mjs security
+      - name: Dependencias
+        if: ${{ !cancelled() }}
+        run: node quality/security/audit.mjs
+      - name: ZAP activo autenticado, solo loopback de laboratorio
+        if: ${{ !cancelled() }}
+        run: node quality/security/zap.mjs
+      - name: Resumen de seguridad
+        if: always()
+        run: node quality/summary.mjs quality/reports/ci/security
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: quality-security
+          path: quality/reports/ci/security
+          if-no-files-found: error
+          retention-days: 30
+  quality-gate:
+    if: always()
+    needs: [reliability, performance, security]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '24.15.0'
+      - if: always()
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: quality-*
+          path: quality/reports/downloaded
+          merge-multiple: false
+      - name: Comprobar estados, reportes y métricas
+        if: always()
+        env:
+          QUALITY_JOB_RESULTS: ${{ toJSON(needs) }}
+        shell: bash
+        run: |
+          # Convertir needs al mapa de resultados; fallo/cancelación/omisión rechazan.
+          export QUALITY_JOB_RESULTS="$(node -e 'const n=JSON.parse(process.env.QUALITY_JOB_RESULTS); console.log(JSON.stringify(Object.fromEntries(Object.entries(n).map(([k,v])=>[k,v.result]))))')"
+          if [[ "$QUALITY_MODE" == full ]]; then
+            node quality/gate.mjs quality/reports/downloaded --full
+          else
+            node quality/gate.mjs quality/reports/downloaded
+          fi
+      - if: always()
+        run: node quality/summary.mjs quality/reports/downloaded
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: quality-gate
+          path: quality/reports/downloaded
+          if-no-files-found: error
+          retention-days: 30

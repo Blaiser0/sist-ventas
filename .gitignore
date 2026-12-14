@@ -1,4 +1,7 @@
 data/
 node_modules/
 config/cajas/
+config/central.json
 *.log
+quality/.tools/
+quality/reports/

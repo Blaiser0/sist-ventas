@@ -1,0 +1,17 @@
+{
+  "case": "SEG-01",
+  "image": "ghcr.io/zaproxy/zaproxy:2.16.1",
+  "network": "host (solo Linux)",
+  "applicationBind": "127.0.0.1, puerto efímero",
+  "session": "Cookie de administrador sintético, obtenida por POST /api/login",
+  "headerInjection": "ZAP_AUTH_HEADER=Cookie, limitado con ZAP_AUTH_HEADER_SITE al host:puerto del laboratorio",
+  "include": ["/api/state", "/api/products", "/api/products/lookup?code=775000001"],
+  "exclude": ["/api/login", "/api/logout", "cualquier otro host o servicio"],
+  "coverageEvidence": "Respuesta HTTP200 a rutas protegidas antes del escaneo, respuestas HTTP200 dentro del active scan, sesión válida al finalizar",
+  "highAlertPolicy": "Cualquier alta/crítica no resuelta bloquea; ninguna se descarta automáticamente",
+  "sources": [
+    "https://www.zaproxy.org/docs/authentication/handling-auth-yourself/",
+    "https://www.zaproxy.org/docs/api/",
+    "https://www.zaproxy.org/docs/docker/about/"
+  ]
+}

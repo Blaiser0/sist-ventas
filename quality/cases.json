@@ -1,0 +1,18 @@
+[
+ {"id":"FIA-01","criterion":"20 ventas locales con UUID únicos y central detenida"},
+ {"id":"FIA-02","criterion":"20 ventas confirmadas conservadas tras reiniciar la caja"},
+ {"id":"FIA-03","criterion":"20/20 recuperadas, cero pendientes y tiempo ≤120 s"},
+ {"id":"FIA-04","criterion":"requestId repetido produce una única venta"},
+ {"id":"FIA-05","criterion":"Interrupción durante envío y reintento sin pérdidas ni duplicados"},
+ {"id":"REN-01","criterion":"10 VU,120 s,p95≤2000 ms,errores≤1 %"},
+ {"id":"REN-02","criterion":"10/20/40 VU,60 s/nivel,diagnóstico del primer umbral excedido"},
+ {"id":"REN-03","criterion":"5→30 VU en10 s→5; métricas de pico y recuperación; diagnóstico"},
+ {"id":"REN-04","criterion":"10 VU,1800 s,p95≤2000 ms,errores≤1 %,CPU/RAM"},
+ {"id":"REN-05","criterion":"5 VU,120 s,UUID únicos,p95≤3000 ms,errores≤1 %"},
+ {"id":"SEG-01","criterion":"ZAP activo autenticado; ninguna alta/crítica confirmada o sin revisar"},
+ {"id":"SEG-02","criterion":"SQL sin acceso indebido; XSS almacenado sin ejecución en Chromium"},
+ {"id":"SEG-03","criterion":"Estado sin sesión y sesión inválida devuelven401"},
+ {"id":"SEG-04","criterion":"Cajero rechazado al modificar usuarios/productos; DB intacta"},
+ {"id":"SEG-05","criterion":"npm audit exit0 y cero vulnerabilidades altas/críticas"},
+ {"id":"SEG-06","criterion":"Cookie anterior a logout rechazada con401"}
+]
