@@ -26,3 +26,10 @@ La validación final y los enlaces de la nueva corrida se registrarán aquí des
 - Corrección verificada contra la API oficial de ZAP2.16.1: el parámetro es `booleanInScope`, no `boolean`. El escaneo comienza por el contexto sembrado, sin usar /api como URL fuera de alcance.
 - Referencias primarias: https://www.zaproxy.org/docs/api/ y https://github.com/zaproxy/zaproxy/blob/v2.16.1/zap/src/main/java/org/zaproxy/zap/extension/ascan/ActiveScanAPI.java
 - Las corridas reemplazadas por esta corrección pueden cancelarse para no consumir el ensayo de treinta minutos con seguridad ya fallida; no se consideran aprobadas y su evidencia se conserva.
+
+## Seguridad real verificada y reportes de CI
+
+- Ejecución con corrección ZAP: https://github.com/Blaiser0/sist-ventas/actions/runs/49704876163
+- Artefactos reales: FIA-01–05 y SEG-01–06 aprobados. SEG-01 registra15 respuestas activas autenticadas y0 altas sin resolver. No se ocultan alertas bajas del escáner.
+- El generador de informes ahora toma commit, runner y enlaces de las evidencias de Actions. Distingue cobertura parcial/completa y no conserva afirmaciones antiguas de que GitHub no estaba conectado.
+- La corrida final se inicia con estos cambios de documentación/reportes para que todos los jobs y su gate correspondan al mismo commit de ejecución. Los reportes descargados y el resumen final se conservan en quality/reports/ (ignorado en Git; los artefactos de Actions son la evidencia remota).

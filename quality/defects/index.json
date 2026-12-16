@@ -3,11 +3,13 @@
   "investigations": [
     {"id":"QA-ENV-001","severity":"medium","category":"harness/environment","status":"intermittent","owner":"QA/CI","document":"QA-ENV-001.md"},
     {"id":"QA-WIN-002","severity":"high","category":"native process crash; root cause unconfirmed","status":"open","owner":"Development/QA","document":"QA-WIN-002.md"},
-    {"id":"QA-HARNESS-003","severity":"medium","category":"HTTP connection configuration in JMeter harness","status":"harness correction verified in REN-01 through REN-05","owner":"QA/CI","document":"QA-HARNESS-003.md"}
+    {"id":"QA-HARNESS-003","severity":"medium","category":"HTTP connection configuration in JMeter harness","status":"harness correction verified in REN-01 through REN-05","owner":"QA/CI","document":"QA-HARNESS-003.md"},
+    {"id":"QA-CI-004","severity":"high","category":"incomplete application checkout in CI","status":"corrected; Linux reliability verified","owner":"Integration/QA","document":"QA-CI-004.md"},
+    {"id":"QA-CI-005","severity":"medium","category":"ZAP context API contract","status":"corrected; authenticated Linux scan verified","owner":"QA/security","document":"QA-CI-005.md"}
   ],
-  "countsBySeverity":{"critical":0,"high":1,"medium":2,"low":0},
+  "countsBySeverity":{"critical":0,"high":2,"medium":3,"low":0},
   "meanCorrectionHours":null,
   "reason":"No hay corrección del producto con causa y cierre verificados; no se calcula un tiempo ficticio. Las investigaciones pueden estar relacionadas y no se presentan como defectos independientes del producto. El ajuste del arnés tiene su regresión registrada.",
   "remoteIssues":[],
-  "pullRequests":[]
+  "pullRequests":["https://github.com/Blaiser0/sist-ventas/pull/1"]
 }
