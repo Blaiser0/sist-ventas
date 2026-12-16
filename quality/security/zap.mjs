@@ -19,10 +19,11 @@ try{
  const version=(await api('core','view','version')).version;if(version!=='2.16.1')throw Error('Versión ZAP inesperada: '+version);
  const target=`http://127.0.0.1:${lab.port}`,context=(await api('context','action','newContext',{contextName:'NEXO-laboratorio'})).contextId;
  await api('context','action','includeInContext',{contextName:'NEXO-laboratorio',regex:target.replaceAll('.','\\.')+'/api/(state|products(/lookup.*)?)'});
- await api('context','action','setContextInScope',{contextName:'NEXO-laboratorio',boolean:'true'});
+ await api('context','action','setContextInScope',{contextName:'NEXO-laboratorio',booleanInScope:'true'});
  const paths=['/api/state','/api/products/lookup?code=775000001'];const before=[];
  for(const path of paths){const response=await api('core','action','sendRequest',{request:`GET ${target+path} HTTP/1.1\r\nHost: 127.0.0.1:${lab.port}\r\nCookie: ${cookie}\r\n\r\n`,followRedirects:'false'});const messages=response.sendRequest||[];if(!messages.some(m=>/^HTTP\/\S+ 200/.test(m.responseHeader||'')))throw Error('ZAP no accedió con sesión a '+path);before.push({path,status:200});}
- const scan=(await api('ascan','action','scan',{url:target+'/api',recurse:'true',inScopeOnly:'true',contextId:context})).scan;
+ // Omitir URL inicia el contexto exacto ya sembrado; /api no es una ruta incluida.
+ const scan=(await api('ascan','action','scan',{recurse:'true',inScopeOnly:'true',contextId:context})).scan;
  await until(async()=>Number((await api('ascan','view','status',{scanId:scan})).status)===100,600000);
  await until(async()=>Number((await api('pscan','view','recordsToScan')).recordsToScan)===0,120000);
  const messageIds=(await api('ascan','view','messagesIds',{scanId:scan})).messagesIds||[];let protectedSuccess=0;

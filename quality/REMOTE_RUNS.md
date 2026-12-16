@@ -16,3 +16,13 @@
 - Imagen ZAP2.16.1 verificada en el registro oficial y fijada además por digest SHA256.
 
 La validación final y los enlaces de la nueva corrida se registrarán aquí después de obtener resultados reales. Publicar código o crear un PR no equivale a aprobar las pruebas.
+
+## Primer PR completo y corrección del arnés ZAP
+
+- PR en borrador: https://github.com/Blaiser0/sist-ventas/pull/1
+- Corrida completa inicial: https://github.com/Blaiser0/sist-ventas/actions/runs/49703655975
+- Fiabilidad aprobada en Linux. SEG-02/03/04/05/06 aprobados en los artefactos reales de seguridad.
+- SEG-01 se detuvo con `ZAP API setContextInScope: Missing Parameter`.
+- Corrección verificada contra la API oficial de ZAP2.16.1: el parámetro es `booleanInScope`, no `boolean`. El escaneo comienza por el contexto sembrado, sin usar /api como URL fuera de alcance.
+- Referencias primarias: https://www.zaproxy.org/docs/api/ y https://github.com/zaproxy/zaproxy/blob/v2.16.1/zap/src/main/java/org/zaproxy/zap/extension/ascan/ActiveScanAPI.java
+- Las corridas reemplazadas por esta corrección pueden cancelarse para no consumir el ensayo de treinta minutos con seguridad ya fallida; no se consideran aprobadas y su evidencia se conserva.
