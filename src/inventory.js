@@ -1,5 +1,7 @@
 import {transaction,verify} from './db.js';
 import {validId} from './topology.js';
+import {userInventories} from './cashier-stock.js';
+import {hierarchyEnabled} from './access.js';
 
 export function captureInventory(db,device,{advance=false}={}){
   return transaction(db,()=>{
@@ -9,12 +11,13 @@ export function captureInventory(db,device,{advance=false}={}){
     const cashiers=db.prepare("SELECT id,username,name FROM users u WHERE role='cajero' AND active=1 AND NOT EXISTS (SELECT 1 FROM deleted_users d WHERE d.user_id=u.id) ORDER BY name").all();
     const lastId=db.prepare("SELECT value FROM settings WHERE name='last_cashier'").get()?.value;
     const products=db.prepare('SELECT p.id,p.barcode,p.name,p.category,p.price,p.active,s.quantity stock FROM stocks s JOIN products p ON p.id=s.product_id WHERE s.device=? ORDER BY p.name').all(device);
-    return {type:'nexo-inventory-v1',device,branch:box.branch,branchName:box.branchName,registerName:box.name,sequence,capturedAt:new Date().toISOString(),cashiers,lastCashier:cashiers.find(c=>c.id===lastId)||null,pendingSales:db.prepare('SELECT count(*) n FROM outbox').get().n,products};
+    return {type:'nexo-inventory-v1',device,branch:box.branch,branchName:box.branchName,registerName:box.name,sequence,capturedAt:new Date().toISOString(),cashiers,lastCashier:cashiers.find(c=>c.id===lastId)||null,pendingSales:db.prepare('SELECT count(*) n FROM outbox').get().n,products,...(hierarchyEnabled(db)?{cashierInventories:userInventories(db,device)}:{})};
   });
 }
 export function receiveInventory(db,body,key){
   const p=body?.payload;if(!p||!verify(p,body.signature,key)||p.type!=='nexo-inventory-v1'||!validId(p.device)||!validId(p.branch)||!Number.isSafeInteger(p.sequence)||p.sequence<1||!Number.isFinite(Date.parse(p.capturedAt))||!Number.isSafeInteger(p.pendingSales)||p.pendingSales<0||!Array.isArray(p.products)||p.products.length>5000||!Array.isArray(p.cashiers)||p.cashiers.length>5000)throw Error('Reporte de inventario inválido o firma incorrecta');
   const seen=new Set();for(const item of p.products){if(!item||typeof item.id!=='string'||seen.has(item.id)||typeof item.name!=='string'||item.name.length>1000||typeof item.barcode!=='string'||typeof item.category!=='string'||!Number.isSafeInteger(item.stock)||item.stock<0||!Number.isSafeInteger(item.price)||item.price<0||![0,1].includes(item.active))throw Error('Producto de inventario inválido');seen.add(item.id);}
+  if(p.cashierInventories!==undefined){if(!Array.isArray(p.cashierInventories)||p.cashierInventories.length>5000)throw Error('Inventarios de cajero inválidos');const owners=new Set();for(const inv of p.cashierInventories){if(!inv||typeof inv.owner!=='string'||owners.has(inv.owner)||typeof inv.cashier?.name!=='string'||!Array.isArray(inv.products)||inv.products.length>5000)throw Error('Inventario de cajero inválido');owners.add(inv.owner);for(const item of inv.products)if(typeof item.name!=='string'||typeof item.barcode!=='string'||!Number.isSafeInteger(item.stock)||item.stock<0)throw Error('Stock de cajero inválido');}}
   for(const c of [...p.cashiers,...(p.lastCashier?[p.lastCashier]:[])])if(!c||typeof c.id!=='string'||typeof c.name!=='string'||typeof c.username!=='string'||c.name.length>1000||c.username.length>100)throw Error('Cajero de inventario inválido');
   const register=db.prepare('SELECT branch_id FROM registers WHERE id=?').get(p.device);if(!register||register.branch_id!==p.branch)throw Error('La sucursal no corresponde a la caja');
   return transaction(db,()=>{

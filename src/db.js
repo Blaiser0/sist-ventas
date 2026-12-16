@@ -69,7 +69,7 @@ export function openDb(path,{encryptionKey}={}) {
   try{if(path!==':memory:'){db.pragma("cipher='chacha20'");db.key(encryptionKey||databaseKey(dirname(resolve(path))));}db.prepare('SELECT count(*) FROM sqlite_master').get();}catch(e){db.close();throw e;}
   db.exec(`PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000;
     CREATE TABLE IF NOT EXISTS roles(name TEXT PRIMARY KEY);
-    INSERT OR IGNORE INTO roles VALUES ('administrador'),('cajero');
+    INSERT OR IGNORE INTO roles VALUES ('superadmin'),('administrador'),('cajero');
     CREATE TABLE IF NOT EXISTS users(id TEXT PRIMARY KEY,username TEXT UNIQUE NOT NULL,name TEXT NOT NULL,password TEXT NOT NULL,role TEXT NOT NULL REFERENCES roles(name),active INTEGER NOT NULL DEFAULT 1);
     CREATE TABLE IF NOT EXISTS shared_users(id TEXT PRIMARY KEY,username TEXT UNIQUE NOT NULL,name TEXT NOT NULL,password TEXT NOT NULL,role TEXT NOT NULL REFERENCES roles(name),active INTEGER NOT NULL DEFAULT 1,version INTEGER NOT NULL DEFAULT 1);
     CREATE TABLE IF NOT EXISTS shared_user_links(local_id TEXT PRIMARY KEY REFERENCES users(id),central_id TEXT UNIQUE NOT NULL,version INTEGER NOT NULL);
@@ -85,6 +85,11 @@ export function openDb(path,{encryptionKey}={}) {
     CREATE TABLE IF NOT EXISTS categories(name TEXT PRIMARY KEY);
     CREATE TABLE IF NOT EXISTS products(id TEXT PRIMARY KEY,barcode TEXT UNIQUE NOT NULL,name TEXT NOT NULL,category TEXT NOT NULL REFERENCES categories(name),price INTEGER NOT NULL CHECK(price>=0),active INTEGER NOT NULL DEFAULT 1);
     CREATE TABLE IF NOT EXISTS stocks(device TEXT NOT NULL REFERENCES registers(id),product_id TEXT NOT NULL REFERENCES products(id),quantity INTEGER NOT NULL CHECK(quantity>=0),PRIMARY KEY(device,product_id));
+    CREATE TABLE IF NOT EXISTS account_profiles(account_id TEXT PRIMARY KEY,manager_id TEXT);
+    CREATE TABLE IF NOT EXISTS cashier_stocks(device TEXT NOT NULL REFERENCES registers(id),owner TEXT NOT NULL,product_id TEXT NOT NULL REFERENCES products(id),quantity INTEGER NOT NULL CHECK(quantity>=0),PRIMARY KEY(device,owner,product_id));
+    CREATE TABLE IF NOT EXISTS stock_allocations(id TEXT PRIMARY KEY,device TEXT NOT NULL,owner TEXT NOT NULL,payload TEXT NOT NULL,signature TEXT NOT NULL,status TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS catalog_events(id TEXT PRIMARY KEY,device TEXT NOT NULL REFERENCES registers(id),sequence INTEGER NOT NULL,product_id TEXT NOT NULL REFERENCES products(id),payload TEXT NOT NULL,signature TEXT NOT NULL,status TEXT NOT NULL,priority INTEGER NOT NULL DEFAULT 0,attempts INTEGER NOT NULL DEFAULT 0,next_at INTEGER NOT NULL DEFAULT 0,last_error TEXT,UNIQUE(device,sequence));
+    CREATE INDEX IF NOT EXISTS catalog_pending ON catalog_events(device,product_id,status);
     CREATE TABLE IF NOT EXISTS sales(id TEXT PRIMARY KEY,device TEXT NOT NULL REFERENCES registers(id),created_at TEXT NOT NULL,payload TEXT NOT NULL,signature TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'pendiente');
     CREATE INDEX IF NOT EXISTS sale_date ON sales(created_at);
     CREATE INDEX IF NOT EXISTS product_name ON products(name);

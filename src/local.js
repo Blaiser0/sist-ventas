@@ -1,3 +1,8 @@
+import {saveLocalProduct} from './catalog-sync.js';
+import {scopeInventories,scopeSummary} from './panel-scope.js';
+import {scopedLocalState} from './user-state.js';
+import {hierarchyEnabled,managerFor,saveManager,canonicalId,requireManage,visibleSale} from './access.js';
+import {cashierCatalog,allocateStock} from './cashier-stock.js';
 import {loadMetrics} from './metrics.js';
 import { randomBytes,randomUUID } from 'node:crypto';
 import { readFileSync,existsSync } from 'node:fs';
@@ -44,48 +49,41 @@ export function localServer({device='caja-01',port=3100,path=`data/${device}.sql
     const validSession=stored&&session.fingerprint===sign({password:stored.password,username:stored.username,role:stored.role},key);
     const user=validSession?{id:stored.id,username:stored.username,name:stored.name,role:stored.role}:null;
     if(!user) return json(res,401,{error:'Inicie sesión'});
-    const admin=()=>{if(user.role!=='administrador') throw Error('Operación exclusiva del administrador');};
+    const admin=()=>{if(!['administrador','superadmin'].includes(user.role)) throw Error('Operación exclusiva del administrador');};
     if(url.pathname==='/api/metrics')return json(res,200,await loadMetrics());
     if(url.pathname==='/api/logout') {sessions.delete(token);res.setHeader('Set-Cookie',`pos_${device}=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0`);return json(res,200,{ok:true});}
-    if(url.pathname==='/api/state') return json(res,200,{user,device,branch,centralUrl:central,products:catalog(db,device),sales:sales(db,key),sync:engine.state,queue:db.prepare('SELECT * FROM outbox').all(),conflicts:db.prepare('SELECT * FROM conflicts ORDER BY id DESC LIMIT 100').all(),movements:db.prepare('SELECT * FROM movements ORDER BY created_at DESC LIMIT 200').all(),branches:db.prepare('SELECT * FROM branches').all(),registers:db.prepare('SELECT * FROM registers').all(),users:user.role==='administrador'?db.prepare('SELECT u.id,u.username,u.name,u.role,u.active,l.central_id FROM users u LEFT JOIN shared_user_links l ON l.local_id=u.id WHERE NOT EXISTS (SELECT 1 FROM deleted_users d WHERE d.user_id=u.id)').all():[],userConflicts:user.role==='administrador'?db.prepare('SELECT * FROM user_conflicts ORDER BY username').all():[],audit:user.role==='administrador'?db.prepare('SELECT * FROM audit ORDER BY id DESC LIMIT 100').all():[]});
+    if(url.pathname==='/api/state') return json(res,200,scopedLocalState(db,user,{user,device,branch,centralUrl:central,catalogQueue:user.role==='administrador'?db.prepare("SELECT product_id,status,last_error FROM catalog_events WHERE status<>'sincronizada' ORDER BY sequence").all():[],products:catalog(db,device),sales:sales(db,key),sync:engine.state,queue:db.prepare('SELECT * FROM outbox').all(),conflicts:db.prepare('SELECT * FROM conflicts ORDER BY id DESC LIMIT 100').all(),movements:db.prepare('SELECT * FROM movements ORDER BY created_at DESC LIMIT 200').all(),branches:db.prepare('SELECT * FROM branches').all(),registers:db.prepare('SELECT * FROM registers').all(),users:user.role==='administrador'?db.prepare('SELECT u.id,u.username,u.name,u.role,u.active,l.central_id FROM users u LEFT JOIN shared_user_links l ON l.local_id=u.id WHERE NOT EXISTS (SELECT 1 FROM deleted_users d WHERE d.user_id=u.id)').all():[],userConflicts:user.role==='administrador'?db.prepare('SELECT * FROM user_conflicts ORDER BY username').all():[],audit:user.role==='administrador'?db.prepare('SELECT * FROM audit ORDER BY id DESC LIMIT 100').all():[]}));
     if(url.pathname==='/api/status')return json(res,200,{sync:engine.state});
+    if(url.pathname==='/api/catalog/repair'&&req.method==='POST'){admin();db.prepare("DELETE FROM settings WHERE name='catalog_repair_v1'").run();return json(res,200,{requested:true,sync:await engine.tick(true)});}
     if(url.pathname==='/api/inventory'&&['GET','POST'].includes(req.method)){
       admin();const input=req.method==='POST'?await body(req):{};
-      try{return json(res,200,await inventoryForAdmin(db,engine,device,user.id,{management:input.management}));}catch(e){return json(res,e.status||503,{error:e.message});}
+      try{return json(res,200,scopeInventories(db,user,await inventoryForAdmin(db,engine,device,user.id,{management:input.management})));}catch(e){return json(res,e.status||503,{error:e.message});}
     }
     if(url.pathname==='/api/products/lookup'&&req.method==='GET'){
       const code=url.searchParams.get('code')||'';if(!code||code.length>64)throw Error('Código inválido');
-      const product=db.prepare('SELECT p.*,s.quantity stock FROM products p JOIN stocks s ON s.product_id=p.id WHERE p.barcode=? AND p.active=1 AND s.device=?').get(code,device);
+      const product=cashierCatalog(db,device,user).find(p=>p.barcode===code&&p.active);
       return json(res,product?200:404,product||{error:'Producto no encontrado'});
     }
     if(url.pathname==='/api/sales' && req.method==='POST'){const data=await body(req);if(!data.requestId)throw Error('El cobro requiere requestId');return json(res,201,saveSale(db,device,user,data,key));}
-    if(url.pathname==='/api/products' && req.method==='POST') {
-      admin(); const p=await body(req); if(!p.name?.trim() || !p.barcode?.trim() || !p.category?.trim() || !Number.isInteger(p.stock) || p.stock<0 || p.stock>1000000 || ![0,1].includes(p.active)) throw Error('Datos de producto inválidos'); money(p.price);
-      transaction(db,()=>{
-        db.prepare('INSERT OR IGNORE INTO categories VALUES (?)').run(p.category.trim()); const id=p.id||randomUUID();
-        db.prepare('INSERT INTO products VALUES (?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET barcode=excluded.barcode,name=excluded.name,category=excluded.category,price=excluded.price,active=excluded.active').run(id,p.barcode.trim(),p.name.trim(),p.category.trim(),p.price,p.active);
-        const old=db.prepare('SELECT quantity FROM stocks WHERE device=? AND product_id=?').get(device,id)?.quantity||0;
-        db.prepare('INSERT INTO stocks VALUES (?,?,?) ON CONFLICT(device,product_id) DO UPDATE SET quantity=excluded.quantity').run(device,id,p.stock);
-        db.prepare('INSERT INTO movements VALUES (?,NULL,?,?,?,?,?)').run(randomUUID(),device,id,p.stock-old,'ajuste administrativo: '+String(p.reason||'edición de catálogo'),new Date().toISOString());audit(db,user.username,'producto_actualizado',{id,old,stock:p.stock});
-      });return json(res,200,{ok:true});
-    }
+    if(url.pathname==='/api/stock/allocate'&&req.method==='POST'){admin();return json(res,201,allocateStock(db,device,user,await body(req),key));}
+    if(url.pathname==='/api/products'&&req.method==='POST'){admin();return json(res,200,saveLocalProduct(db,device,user,await body(req),key));}
     if(url.pathname==='/api/users' && req.method==='POST') {
-      admin();const p=await body(req);if(!p.name?.trim()||!/^[a-zA-Z0-9_-]{3,30}$/.test(p.username)||typeof p.password!=='string'||p.password.length<10||p.password.length>256||!['cajero','administrador'].includes(p.role))throw Error('Usuario inválido; contraseña de 10 a 256 caracteres');
+      admin();const p=await body(req);if(hierarchyEnabled(db)&&p.scope!=='shared')throw Error('Crea una cuenta compartida para que SuperAdmin pueda administrarla y recuperarla');if(!p.name?.trim()||!/^[a-zA-Z0-9_-]{3,30}$/.test(p.username)||typeof p.password!=='string'||p.password.length<10||p.password.length>256||!['cajero','administrador'].includes(p.role))throw Error('Usuario inválido; contraseña de 10 a 256 caracteres');
       if(p.scope==='shared'){
-        try{const created=await engine.request('/users',{method:'POST',body:JSON.stringify({management:p.management,operationId:p.operationId||randomUUID(),account:{name:p.name,username:p.username,password:p.password,role:p.role}})});const result=await engine.syncUsers();audit(db,user.username,'usuario_compartido_solicitado',{username:p.username,centralId:created.id});return json(res,201,{ok:true,scope:'shared',downloaded:!!result,userSync:engine.state.users});}
+        try{const created=await engine.request('/users',{method:'POST',body:JSON.stringify({management:p.management,operationId:p.operationId||randomUUID(),account:{name:p.name,username:p.username,password:p.password,role:p.role,managerId:p.managerId}})});const result=await engine.syncUsers();audit(db,user.username,'usuario_compartido_solicitado',{username:p.username,centralId:created.id});return json(res,201,{ok:true,scope:'shared',downloaded:!!result,userSync:engine.state.users});}
         catch(e){return json(res,e.status||503,{error:e.message||'Central no disponible; no se creó una cuenta local sustituta'});}
       }
-      if(db.prepare('SELECT id FROM users WHERE username=?').get(p.username))throw Error('El nombre de usuario ya está en uso o reservado por una cuenta eliminada');db.prepare('INSERT INTO users VALUES (?,?,?,?,?,1)').run(randomUUID(),p.username,p.name,passwordHash(p.password),p.role);audit(db,user.username,'usuario_local_creado',{username:p.username});return json(res,201,{ok:true,scope:'local'});
+      const manager=managerFor(db,user,p.role,p.managerId);if(db.prepare('SELECT id FROM users WHERE username=?').get(p.username))throw Error('El nombre de usuario ya está en uso o reservado por una cuenta eliminada');const id=randomUUID();transaction(db,()=>{db.prepare('INSERT INTO users VALUES (?,?,?,?,?,1)').run(id,p.username,p.name,passwordHash(p.password),p.role);saveManager(db,id,manager);});audit(db,user.username,'usuario_local_creado',{username:p.username});return json(res,201,{ok:true,scope:'local'});
     }
-    if(['/api/users/update','/api/users/delete'].includes(url.pathname)&&req.method==='POST'){
-      admin();const p=await body(req),remove=url.pathname.endsWith('/delete'),target=db.prepare('SELECT id FROM users WHERE id=?').get(p.id);if(!target)throw Error('Usuario no encontrado');if(remove&&target.id===user.id)throw Error('No puedes eliminar tu propia sesión');
+    if(['/api/users/update','/api/users/delete','/api/users/restore'].includes(url.pathname)&&req.method==='POST'){
+      admin();const p=await body(req),remove=url.pathname.endsWith('/delete'),restore=url.pathname.endsWith('/restore'),target=db.prepare('SELECT * FROM users WHERE id=?').get(p.id);if(!target)throw Error('Usuario no encontrado');requireManage(db,user,target);if(remove&&target.id===user.id)throw Error('No puedes eliminar tu propia sesión');
       const link=db.prepare('SELECT central_id FROM shared_user_links WHERE local_id=?').get(target.id);
-      if(!link)return json(res,200,changeLocalUser(db,p,user,{remove}));
-      try{await engine.request(remove?'/users/delete':'/users/update',{method:'POST',body:JSON.stringify({id:link.central_id,management:p.management,name:p.name,username:p.username,role:p.role,password:p.password})});const result=await engine.syncUsers();return json(res,200,{ok:true,scope:'shared',downloaded:!!result,userSync:engine.state.users});}catch(e){return json(res,e.status||503,{error:e.message});}
+      if(!link)return json(res,200,changeLocalUser(db,p,user,{remove,restore}));
+      try{await engine.request(remove?'/users/delete':restore?'/users/restore':'/users/update',{method:'POST',body:JSON.stringify({id:link.central_id,management:p.management,name:p.name,username:p.username,role:p.role,password:p.password,managerId:p.managerId})});const result=await engine.syncUsers();return json(res,200,{ok:true,scope:'shared',downloaded:!!result,userSync:engine.state.users});}catch(e){return json(res,e.status||503,{error:e.message});}
     }
     if(url.pathname==='/api/users/publish'&&req.method==='POST'){
       admin();const p=await body(req),account=db.prepare('SELECT * FROM users WHERE id=?').get(p.id);if(!account||!account.active)throw Error('Cuenta local no disponible');if(db.prepare('SELECT central_id FROM shared_user_links WHERE local_id=?').get(account.id))throw Error('La cuenta ya está compartida');
-      try{const created=await engine.request('/users',{method:'POST',body:JSON.stringify({management:p.management,operationId:account.id,account:{username:account.username,name:account.name,role:account.role,passwordHash:account.password}})});db.prepare('INSERT OR IGNORE INTO shared_user_links VALUES (?,?,0)').run(account.id,created.id);const result=await engine.syncUsers();audit(db,user.username,'cuenta_local_publicada',{id:account.id,centralId:created.id});return json(res,200,{ok:true,downloaded:!!result,userSync:engine.state.users});}catch(e){return json(res,e.status||503,{error:e.message});}
+      try{const created=await engine.request('/users',{method:'POST',body:JSON.stringify({management:p.management,operationId:account.id,account:{username:account.username,name:account.name,role:account.role,passwordHash:account.password,managerId:p.managerId}})});db.prepare('INSERT OR IGNORE INTO shared_user_links VALUES (?,?,0)').run(account.id,created.id);const result=await engine.syncUsers();audit(db,user.username,'cuenta_local_publicada',{id:account.id,centralId:created.id});return json(res,200,{ok:true,downloaded:!!result,userSync:engine.state.users});}catch(e){return json(res,e.status||503,{error:e.message});}
     }
     if(url.pathname==='/api/users/download'&&req.method==='POST'){
       admin();const result=await engine.syncUsers();return json(res,result?200:503,result||{error:engine.state.users?.error||'Central no disponible'});
@@ -97,8 +95,8 @@ export function localServer({device='caja-01',port=3100,path=`data/${device}.sql
       admin();const p=await body(req);try{await engine.request('/users/status',{method:'POST',body:JSON.stringify({management:p.management,id:p.centralId,active:p.active})});await engine.syncUsers();return json(res,200,{ok:true});}catch(e){return json(res,e.status||503,{error:e.message});}
     }
     if(url.pathname==='/api/sync' && req.method==='POST') {admin();const p=await body(req);if(typeof p.paused==='boolean')engine.state.paused=p.paused;return json(res,200,await engine.tick(true));}
-    if(url.pathname==='/api/central') {admin();return json(res,200,await engine.request('/summary'));}
-    if(url.pathname==='/api/demo' && req.method==='POST') {admin(); const p=await body(req);if(!Number.isInteger(p.count)||p.count<1||p.count>100)throw Error('Entre 1 y 100 ventas');const ids=[];for(let i=0;i<p.count;i++)ids.push(saveSale(db,device,user,{items:[{productId:'775000001',quantity:1}],cash:1000},key).id);return json(res,201,{ids});}
+    if(url.pathname==='/api/central') {admin();return json(res,200,scopeSummary(db,user,await engine.request('/summary')));}
+    if(url.pathname==='/api/demo' && req.method==='POST') {admin();if(hierarchyEnabled(db))throw Error('Las ventas deben registrarse con la cuenta del cajero'); const p=await body(req);if(!Number.isInteger(p.count)||p.count<1||p.count>100)throw Error('Entre 1 y 100 ventas');const ids=[];for(let i=0;i<p.count;i++)ids.push(saveSale(db,device,user,{items:[{productId:'775000001',quantity:1}],cash:1000},key).id);return json(res,201,{ids});}
     json(res,404,{error:'Ruta no encontrada'});
   },port);
   if(sync)engine.start();return {db,server,engine};
