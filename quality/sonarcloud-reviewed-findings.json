@@ -1,0 +1,137 @@
+{
+  "id": "NEXO-SEC-2026-12-17",
+  "project": "Blaiser0_sist-ventas",
+  "branch": "main",
+  "authorization": "Petición del propietario: corregir avisos y marcar falsos positivos con justificación en SonarCloud.",
+  "scope": "13 hallazgos concretos revisados; ningún hallazgo futuro ni selección global por regla. La contraseña fija se corrige en código y no se clasifica como falso positivo.",
+  "sourceHashes": {
+    "quality/gate.mjs": "e43485cf99fa4f45cc1ceb153872a6e435f4d9a25dbc513f2342ee676e677659",
+    "quality/lib/ready.mjs": "367b3b977eaa6655404649085c399d89a402862066f42a9351af8cc6bf0b461a",
+    "quality/lib/server.mjs": "92928e592cefab84726c4cf0be61aa7e26adb8c4c2dd315a6851e62893d5aa6b",
+    "quality/security/browser.mjs": "3ebbb986edcd69d3497f71d2905923e61cef16d92ebc2a4d720d8608e1082822",
+    "quality/summary.mjs": "44b7d6567dddc12300104be267e23ea79272344f343e3931c4f9ccef95c9fad8",
+    "scripts/jmeter/informes-es.mjs": "58caacc4fca2728c5a69d6992d2807184c35f90d1bb0ebad6b491597dc1f3355",
+    "src/deployment.js": "f211207a22d3e4f4a7d520fcf3c1d4938496ca68da038684bedbaa0943d61ae9",
+    "src/shared-users.js": "dd6c4b39da822f242c4cb2d95b61a06a2ac764172c70cdb33fd4905293479af4",
+    "src/user-management.js": "669f86341358242cd10776130ea6b9b24ffbc1bbe781c2afd06a42709f924e61"
+  },
+  "findings": [
+    {
+      "key": "AaKCJZJwSlOcbkbXuJL_",
+      "rule": "jssecurity:S8707",
+      "file": "scripts/jmeter/informes-es.mjs",
+      "originalLine": 50,
+      "reason": "Falso positivo de path traversal: generarInformes recibe la carpeta de resultados que el operador selecciona mediante CLI o que la prueba crea con mkdtemp. El programa debe admitir resultados copiados fuera del repositorio. No recibe rutas del servidor web. Solo genera nombres fijos de informes y procesa subcarpetas con un patrón de nombre estricto; se mantienen los archivos originales de mediciones.",
+      "evidence": "tests/jmeter-informes-es.test.js crea carpetas temporales y comprueba que muestras.jtl y JSON originales se conservan; scripts/jmeter/run.sh pasa su carpeta de resultados explícita.",
+      "boundary": "Herramienta local con permisos del usuario y directorio de salida explícito; no hay una raíz de seguridad que el argumento permita eludir."
+    },
+    {
+      "key": "AaKCJZMLSlOcbkbXuJMV",
+      "rule": "jssecurity:S8707",
+      "file": "quality/summary.mjs",
+      "originalLine": 8,
+      "reason": "Falso positivo de path traversal al crear la carpeta de informes: root es la carpeta de informes seleccionada explícitamente por el operador local. En Actions proviene de literales de la configuración versionada, no de parámetros web ni del contenido de reportes descargados. Elegir carpetas de evidencia externas al repositorio forma parte del contrato del CLI. Los nombres de salida son constantes y el proceso no obtiene privilegios adicionales.",
+      "evidence": "quality/summary.mjs y .github/workflows/quality-pipeline.yml: rutas de informes/downloaded fijas en el YAML; el contenido de un reporte no modifica root ni los nombres de salida.",
+      "boundary": "CLI de informes ejecutado como usuario del runner/operador; no existe entrada web que cambie la ubicación de salida."
+    },
+    {
+      "key": "AaKCJZMLSlOcbkbXuJMT",
+      "rule": "jssecurity:S8707",
+      "file": "quality/summary.mjs",
+      "originalLine": 24,
+      "reason": "Falso positivo de path traversal al escribir summary.md: root es la carpeta de informes seleccionada explícitamente por el operador local. En Actions proviene de literales de la configuración versionada, no de parámetros web ni del contenido de reportes descargados. Elegir carpetas de evidencia externas al repositorio forma parte del contrato del CLI. Los nombres de salida son constantes y el proceso no obtiene privilegios adicionales.",
+      "evidence": "quality/summary.mjs y .github/workflows/quality-pipeline.yml: rutas de informes/downloaded fijas en el YAML; el contenido de un reporte no modifica root ni los nombres de salida.",
+      "boundary": "CLI de informes ejecutado como usuario del runner/operador; no existe entrada web que cambie la ubicación de salida."
+    },
+    {
+      "key": "AaKCJZMLSlOcbkbXuJMU",
+      "rule": "jssecurity:S8707",
+      "file": "quality/summary.mjs",
+      "originalLine": 24,
+      "reason": "Falso positivo de path traversal al escribir summary.json: root es la carpeta de informes seleccionada explícitamente por el operador local. En Actions proviene de literales de la configuración versionada, no de parámetros web ni del contenido de reportes descargados. Elegir carpetas de evidencia externas al repositorio forma parte del contrato del CLI. Los nombres de salida son constantes y el proceso no obtiene privilegios adicionales.",
+      "evidence": "quality/summary.mjs y .github/workflows/quality-pipeline.yml: rutas de informes/downloaded fijas en el YAML; el contenido de un reporte no modifica root ni los nombres de salida.",
+      "boundary": "CLI de informes ejecutado como usuario del runner/operador; no existe entrada web que cambie la ubicación de salida."
+    },
+    {
+      "key": "AaKCJZMLSlOcbkbXuJMS",
+      "rule": "jssecurity:S8707",
+      "file": "quality/summary.mjs",
+      "originalLine": 25,
+      "reason": "Falso positivo de path traversal al escribir summary.html: root es la carpeta de informes seleccionada explícitamente por el operador local. En Actions proviene de literales de la configuración versionada, no de parámetros web ni del contenido de reportes descargados. Elegir carpetas de evidencia externas al repositorio forma parte del contrato del CLI. Los nombres de salida son constantes y el proceso no obtiene privilegios adicionales.",
+      "evidence": "quality/summary.mjs y .github/workflows/quality-pipeline.yml: rutas de informes/downloaded fijas en el YAML; el contenido de un reporte no modifica root ni los nombres de salida.",
+      "boundary": "CLI de informes ejecutado como usuario del runner/operador; no existe entrada web que cambie la ubicación de salida."
+    },
+    {
+      "key": "AaKCJZMQSlOcbkbXuJMa",
+      "rule": "jssecurity:S8707",
+      "file": "quality/gate.mjs",
+      "originalLine": 68,
+      "reason": "Falso positivo de path traversal al crear su carpeta de evidencia: el argumento es el directorio explícito de reportes elegido por el operador. En Actions el workflow versionado pasa quality/reports/downloaded; las filas JSON no controlan la ruta de salida. Los procesos locales tienen los mismos permisos que quien los ejecuta. La libertad de seleccionar una carpeta de informes no evita ningún control de aislamiento previsto; no es un endpoint web.",
+      "evidence": "quality/gate.mjs: root procede del CLI y gate.json tiene nombre constante; quality/self/self.test.mjs conserva el rechazo de evidencias inválidas, ausentes o de distintos commits.",
+      "boundary": "Evaluador local de evidencias con directorio indicado por el operador y sin privilegios añadidos; no contenido de reportes como ruta."
+    },
+    {
+      "key": "AaKCJZMQSlOcbkbXuJMb",
+      "rule": "jssecurity:S8707",
+      "file": "quality/gate.mjs",
+      "originalLine": 68,
+      "reason": "Falso positivo de path traversal al escribir gate.json: el argumento es el directorio explícito de reportes elegido por el operador. En Actions el workflow versionado pasa quality/reports/downloaded; las filas JSON no controlan la ruta de salida. Los procesos locales tienen los mismos permisos que quien los ejecuta. La libertad de seleccionar una carpeta de informes no evita ningún control de aislamiento previsto; no es un endpoint web.",
+      "evidence": "quality/gate.mjs: root procede del CLI y gate.json tiene nombre constante; quality/self/self.test.mjs conserva el rechazo de evidencias inválidas, ausentes o de distintos commits.",
+      "boundary": "Evaluador local de evidencias con directorio indicado por el operador y sin privilegios añadidos; no contenido de reportes como ruta."
+    },
+    {
+      "key": "AaKCJZLxSlOcbkbXuJMJ",
+      "rule": "jssecurity:S8707",
+      "file": "quality/lib/server.mjs",
+      "originalLine": 7,
+      "reason": "Falso positivo tras verificar el confinamiento: el argumento CLI no se usa directamente para escribir el CSV privado de cuentas temporales. labReadyFile exige el nombre ready.json dentro de una subcarpeta quality-perf-* del directorio temporal real, rechaza enlaces y verifica su padre con realpath. La escritura utiliza flag wx para impedir sobrescrituras. Si falla, el laboratorio se cierra. El padre crea una carpeta nueva mediante mkdtemp.",
+      "evidence": "quality/lib/ready.mjs y tests/security-hardening.test.js: admite la carpeta reservada y rechaza otro nombre, otra carpeta y escape al padre. quality/performance/run.mjs crea el directorio temporal.",
+      "boundary": "IPC interno del arnés de rendimiento; sin parámetros web, sin permisos elevados y con confinamiento y creación exclusiva."
+    },
+    {
+      "key": "AaKCJZLxSlOcbkbXuJMI",
+      "rule": "jssecurity:S8707",
+      "file": "quality/lib/server.mjs",
+      "originalLine": 8,
+      "reason": "Falso positivo tras verificar el confinamiento: el argumento CLI no se usa directamente para escribir el JSON de disponibilidad. labReadyFile exige el nombre ready.json dentro de una subcarpeta quality-perf-* del directorio temporal real, rechaza enlaces y verifica su padre con realpath. La escritura utiliza flag wx para impedir sobrescrituras. Si falla, el laboratorio se cierra. El padre crea una carpeta nueva mediante mkdtemp.",
+      "evidence": "quality/lib/ready.mjs y tests/security-hardening.test.js: admite la carpeta reservada y rechaza otro nombre, otra carpeta y escape al padre. quality/performance/run.mjs crea el directorio temporal.",
+      "boundary": "IPC interno del arnés de rendimiento; sin parámetros web, sin permisos elevados y con confinamiento y creación exclusiva."
+    },
+    {
+      "key": "AaKCJZL7SlOcbkbXuJMN",
+      "rule": "javascript:S5332",
+      "file": "quality/security/browser.mjs",
+      "originalLine": 13,
+      "reason": "Falso positivo respecto a transmisión remota insegura: esta URL HTTP pertenece exclusivamente al puerto temporal de Chrome DevTools en loopback, no al servidor central. localDevTools valida protocolo ws, hostname literal de loopback y puerto; rechaza credenciales y el WebSocket de respuesta debe conservar host y puerto. fetch rechaza redirecciones. El servicio DevTools local no ofrece HTTPS en esta configuración.",
+      "evidence": "tests/security-hardening.test.js: DevTools rechaza hosts, protocolos y puertos ajenos; SEG-02 ejecuta la comprobación real con Chromium. TLS de la central no se modifica.",
+      "boundary": "Solo proceso de navegador temporal de laboratorio en la misma máquina; nunca red LAN/Internet ni endpoint de sincronización."
+    },
+    {
+      "key": "AaIPx5LG3IFU4p7Cvq-U",
+      "rule": "jssecurity:S8707",
+      "file": "src/deployment.js",
+      "originalLine": 21,
+      "reason": "Falso positivo de path traversal en importBox: bundlePath es el archivo que el operador selecciona explícitamente para importar desde cualquier carpeta, no un nombre proporcionado por una petición web. Esa lectura se realiza con sus mismos permisos y no pretende estar confinada al repositorio. El contenido JSON no decide rutas libres: validId valida device antes de construir los destinos; se rechaza sobrescribir una caja instalada. No se ejecuta el contenido.",
+      "evidence": "src/deployment.js: importBox valida versión, identificador, HTTPS, CA y catálogo; tests/chain-network.test.js verifica importación, identidad independiente y rechazo de sobrescritura.",
+      "boundary": "Comando local iniciado por el operador con una ruta de entrada elegida; no servicio web ni proceso con privilegios adicionales."
+    },
+    {
+      "key": "AaIPx5LE3IFU4p7Cvq-S",
+      "rule": "javascript:S2068",
+      "file": "src/shared-users.js",
+      "originalLine": 51,
+      "reason": "Falso positivo de contraseña fija: el texto password=? es una columna y un marcador de posición SQL. La llamada prepare(...).run(...) enlaza u.password, que es el hash recibido en un directorio de usuarios firmado y validado. La cadena SQL no contiene ninguna contraseña, ni interpola datos. Cambiarla por una contraseña literal sería incorrecto.",
+      "evidence": "src/shared-users.js: applyUserFeed valida la firma y hashPattern antes de ejecutar la transacción; tests/shared-users.test.js verifica directorio firmado, manipulación, versiones y login offline.",
+      "boundary": "El valor de contraseña no es un secreto literal del código; el directorio se valida con firma y su valor se enlaza como parámetro SQL."
+    },
+    {
+      "key": "AaIPx5Jw3IFU4p7Cvq-O",
+      "rule": "javascript:S2068",
+      "file": "src/user-management.js",
+      "originalLine": 36,
+      "reason": "Falso positivo de contraseña fija: password=? en UPDATE shared_users es SQL parametrizado. validateUserChanges conserva o calcula un hash y la sentencia enlaza next.password mediante run; no hay contraseña literal ni concatenación de datos dentro de la consulta. Se mantiene el esquema y la revocación de sesiones.",
+      "evidence": "src/user-management.js: changeSharedUser y validateUserChanges; tests/user-management.test.js verifica modificación, revocación de sesión y conservación de ventas.",
+      "boundary": "API de gestión autenticada y autorizada; se enlaza un hash como dato, no como código ni contraseña fija."
+    }
+  ]
+}

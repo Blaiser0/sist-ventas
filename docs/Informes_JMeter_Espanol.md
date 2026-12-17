@@ -59,6 +59,8 @@ source "$HOME/.local/nexo-jmeter/entorno.sh"
 "$JMETER_BIN" -Jlanguage=es -t "$HOME/NexoPOS-JMeter/tests/jmeter/nexo.jmx"
 ```
 
+Para observar el plan no se necesitan credenciales. Para ejecutarlo contra un laboratorio iniciado, usa `bash scripts/jmeter/abrir-jmeter-es.sh /ruta/del/laboratorio`; el script carga sus cuentas temporales. Los cinco controladores `run.sh` lo hacen automáticamente. No se utiliza una contraseña fija ni se incluyen las cuentas en los informes.
+
 JMeter tiene localización española, aunque algunos componentes o su dashboard estándar pueden conservar términos en inglés. Por eso la vista sencilla de resultados se genera por separado y tiene textos propios en español. El plan gráfico sirve para revisar la configuración; usar los controladores para preparar el laboratorio y ejecutar las cargas desde terminal.
 
 Estas vistas describen pruebas HTTP/backend. No cambian el alcance a navegador/impresión ni sustituyen la evaluación con personas de RNF-05.

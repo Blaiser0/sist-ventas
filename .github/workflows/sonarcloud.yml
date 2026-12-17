@@ -3,6 +3,11 @@ name: NEXO SonarCloud
 on:
   push:
   workflow_dispatch:
+    inputs:
+      apply_review:
+        description: Aplicar la revisión individual documentada de falsos positivos (solo main)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -34,6 +39,12 @@ jobs:
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         run: node scripts/sonarcloud-evidence.mjs before
+
+      - name: Aplicar revision individual autorizada (solo ejecucion manual de main)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.apply_review }}
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: node scripts/sonarcloud-review.mjs --apply
 
       - name: Analizar el proyecto existente y esperar su quality gate
         uses: SonarSource/sonarqube-scan-action@df8fcbf68e4d0aa897a60b23717c13dec6bfe079 # v9.0.0
