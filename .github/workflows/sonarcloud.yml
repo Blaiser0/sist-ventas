@@ -1,0 +1,71 @@
+name: NEXO SonarCloud
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sonarcloud:
+    name: Analisis estatico SonarCloud
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Obtener codigo e historial Git
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Comprobar autenticacion configurada
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        shell: bash
+        run: |
+          if [[ -z "$SONAR_TOKEN" ]]; then
+            echo '::error::Falta SONAR_TOKEN. Guardar el token de SonarCloud como secreto de Actions de este repositorio; nunca en el codigo ni en los logs.'
+            exit 1
+          fi
+
+      - name: Analizar el proyecto existente y esperar su quality gate
+        uses: SonarSource/sonarqube-scan-action@df8fcbf68e4d0aa897a60b23717c13dec6bfe079 # v9.0.0
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        with:
+          args: >
+            -Dsonar.scm.revision=${{ github.sha }}
+            -Dsonar.qualitygate.wait=true
+            -Dsonar.qualitygate.timeout=300
+
+      - name: Publicar referencia de la ejecucion
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo '## Analisis de SonarCloud'
+            echo '- Proyecto existente: Blaiser0_sist-ventas'
+            echo '- Organizacion: blaiser0'
+            printf -- '- Commit: `%s`\n' "$GITHUB_SHA"
+            printf -- '- Rama: `%s`\n' "$GITHUB_REF_NAME"
+            echo '- [Ver proyecto e historial](https://sonarcloud.io/dashboard?id=Blaiser0_sist-ventas)'
+            echo '- Revisar el resultado del paso de analisis; este resumen no acredita una aprobacion.'
+            if [[ -f .scannerwork/report-task.txt ]]; then
+              echo ''
+              echo '### Referencia enviada por el scanner'
+              echo '```text'
+              cat .scannerwork/report-task.txt
+              echo '```'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Conservar referencia del analisis
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: sonarcloud-analysis-${{ github.run_id }}-${{ github.run_attempt }}
+          path: .scannerwork/report-task.txt
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 30
