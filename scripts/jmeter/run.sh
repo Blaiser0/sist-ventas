@@ -35,7 +35,7 @@ run(){
  pidstat -h -u -r -d -p "$lab_pid" 1 > "$output/recursos-node.log" 2>&1 & monitor_pid=$!
  printf '\nEjecutando %s. Resultados: %s\n' "$name" "$output"
  "$JMETER_BIN" -Jlanguage=es -n -t tests/jmeter/nexo.jmx -l "$output/muestras.jtl" -j "$output/jmeter.log" -e -o "$output/html" \
-  -Jusers="$users" -Jloops="$loops" -Jmode="$mode" -Jdelay="$delay" -Jseconds="$seconds" -Jramp=1 \
+  -Jusers="$users" -Jloops="$loops" -Jmode="$mode" -Jdelay="$delay" -Jseconds="$seconds" -Jramp=1 -Jcredentials="$lab/accounts.json" \
   -Jjmeter.save.saveservice.output_format=csv -Jjmeter.save.saveservice.timestamp_format=ms \
   2>&1 | tee "$output/ejecucion.log"
  if [[ "$offline" == yes && "$type" != recovery ]]; then node scripts/jmeter-lab.js status --dir "$lab" > "$output/verificacion.json";

@@ -4,7 +4,7 @@ import {randomBytes} from 'node:crypto';
 import {performance} from 'node:perf_hooks';
 import {pathToFileURL} from 'node:url';
 import Database from 'better-sqlite3-multiple-ciphers';
-import {openDb,databaseKey} from '../src/db.js';
+import {openDb,databaseKey,restrictFile} from '../src/db.js';
 import {centralServer} from '../src/central.js';
 import {startAsyncBox} from '../src/async-box.js';
 import {setupTls} from './secure-setup.js';
@@ -14,14 +14,14 @@ import {provisionRegister} from '../src/topology.js';
 import {sales} from '../src/domain.js';
 import {serve,json,body} from '../src/http.js';
 
-const root=resolve('data/pruebas-jmeter'),password='Ensayo2026!',initial=100000;
+const root=resolve('data/pruebas-jmeter'),initial=100000;
 const listen=s=>new Promise((yes,no)=>{if(s.listening)return yes();s.once('listening',yes);s.once('error',no);});
 function safeDir(dir){const target=resolve(dir),part=relative(root,target);if(!part||part.startsWith('..')||isAbsolute(part))throw Error('El laboratorio solo usa subcarpetas nuevas de data/pruebas-jmeter');return target;}
 export async function startLab({dir,boxes=1,online=true,basePort=43101,centralPort=44100,controlPort=44200}={}){
  if(!Number.isInteger(boxes)||boxes<1||boxes>10)throw Error('Usa de 1 a 10 cajas');
  mkdirSync(root,{recursive:true});dir=dir?safeDir(dir):mkdtempSync(join(root,'lab-'));
  if(existsSync(dir)&&readdirSync(dir).length)throw Error('La carpeta de ensayo ya contiene datos; no se reutiliza');mkdirSync(dir,{recursive:true});
- const token=randomBytes(32).toString('hex'),centralKey=randomBytes(32).toString('hex'),boxInfo=[],workers=[];
+ const token=randomBytes(32).toString('hex'),centralKey=randomBytes(32).toString('hex'),password=randomBytes(24).toString('base64url'),boxInfo=[],workers=[];
  let central,control,closing=false;
  async function offline(){if(central?.server.listening){central.server.closeAllConnections();await new Promise(r=>central.server.close(r));}}
  async function onlineCentral(){if(!central.server.listening){central.server.listen(centralPort,'127.0.0.1');await listen(central.server);}}
@@ -43,8 +43,9 @@ export async function startLab({dir,boxes=1,online=true,basePort=43101,centralPo
   if(!online)await offline();
   for(const info of boxInfo)workers.push(await startAsyncBox({path:info.path,device:info.device,key:info.key,port:info.port,central:`https://127.0.0.1:${centralPort}`,caPath:join(dir,'tls/ca.crt')}));
   control=serve(async(req,res)=>{if(req.headers.authorization!==`Bearer ${token}`)return json(res,401,{error:'Control de ensayo no autorizado'});if(req.method!=='POST')return json(res,405,{error:'Usa el controlador de ensayo'});await body(req);if(req.url==='/offline')await offline();else if(req.url==='/online')await onlineCentral();else if(req.url!=='/status')return json(res,404,{error:'Acción desconocida'});return json(res,200,status());},controlPort);await listen(control);
+  const accountsFile=join(dir,'accounts.json');writeFileSync(accountsFile,JSON.stringify({password}),{flag:'wx',mode:0o600});restrictFile(accountsFile);
   writeFileSync(join(dir,'control.json'),JSON.stringify({token,port:control.address().port,basePort,boxes},null,2),{mode:0o600});
-  return {dir,status,close,urls:workers.map(w=>`http://127.0.0.1:${w.server.address().port}`)};
+  return {dir,status,close,password,accountsFile,urls:workers.map(w=>`http://127.0.0.1:${w.server.address().port}`)};
  }catch(e){await close();throw e;}
 }
 

@@ -4,6 +4,8 @@
 
 El paquete incluye un plan real de JMeter 5.6.3, `tests/jmeter/nexo.jmx`, y controladores que crean cajas y una central **solo de ensayo**. Todas las bases y claves se generan dentro de carpetas nuevas de `data/pruebas-jmeter`. No se cargan las ventas, cuentas, configuraciones o credenciales reales.
 
+Cada laboratorio genera ahora una contraseña temporal distinta. Los cinco comandos `bash scripts/jmeter/run.sh 1|2|3|4|5` cargan automáticamente su archivo privado `accounts.json`; no debes introducir una contraseña fija ni copiar ese archivo a los informes. Para ejecutar el plan desde la interfaz gráfica con un laboratorio iniciado manualmente, abre `bash scripts/jmeter/abrir-jmeter-es.sh /ruta/de/ese/laboratorio`. Sin ese argumento puedes abrir y observar el plan, pero para ejecutar sus solicitudes necesitas el laboratorio y sus cuentas temporales.
+
 Usar Ubuntu 22.04/24.04 de 64 bits, Intel/AMD o ARM64. Para el ensayo de diez instancias es razonable disponer de 8 GB de RAM y varios núcleos; registrar los recursos reales asignados. Si Ubuntu es una máquina virtual, declarar sus CPU/RAM y el sistema anfitrión en el informe. Son condiciones propuestas de ensayo, no exigencias de la diapositiva.
 
 No necesitas conectar las laptops reales, cambiar la IP de tu central ni iniciar NexoPOS manualmente. La prueba se ejecuta en Ubuntu, en puertos locales distintos de producción: cajas 43101 a 43110, central HTTPS 44100 y controlador 44200. Deben estar libres. La conexión de JMeter a la caja es HTTP de loopback; la sincronización de la aplicación a su central de ensayo usa HTTPS con CA validada. No se desactiva TLS ni se instala una CA de ensayo en el navegador.

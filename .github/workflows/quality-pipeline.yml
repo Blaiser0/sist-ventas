@@ -33,7 +33,7 @@ jobs:
         run: npm rebuild better-sqlite3-multiple-ciphers
       - run: node quality/run-tests.mjs self
       - name: Verificar gateway y errores de sincronizacion
-        run: node --test tests/security-hardening.test.js
+        run: node --test tests/security-hardening.test.js tests/sonarcloud-review.test.js
       - run: node quality/run-tests.mjs reliability
       - name: Publicar siempre evidencia
         if: always()
@@ -64,6 +64,8 @@ jobs:
       - name: Preparar solo el modulo SQLite fijado en el lockfile
         run: npm rebuild better-sqlite3-multiple-ciphers
       - run: bash quality/install-jmeter.sh
+      - name: Verificar plan de laboratorio con cuentas temporales
+        run: node scripts/verify-jmeter-plan.mjs "$JAVA_HOME/bin/java" "$QUALITY_JMETER_JAR" 1 3
       - name: Ejecutar planes independientes
         shell: bash
         run: |
