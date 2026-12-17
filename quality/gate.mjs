@@ -3,11 +3,12 @@ import {join,resolve,dirname} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {parseCsv,salesIntegrity} from './performance/evaluate.mjs';
 export const allIds=[...Array.from({length:5},(_,i)=>'FIA-0'+(i+1)),...Array.from({length:5},(_,i)=>'REN-0'+(i+1)),...Array.from({length:6},(_,i)=>'SEG-0'+(i+1))];
+const compareIds=(a,b)=>a<b?-1:a>b?1:0;
 export function checkCase(r){
  if(!r||r.status!=='passed'||!r.commit||!Number.isFinite(Date.parse(r.date)))return false;
  if(r.id.startsWith('FIA')){
-  const n=r.id==='FIA-04'?1:20;if(!Array.isArray(r.ids)||r.ids.length!==n||new Set(r.ids).size!==n||!Array.isArray(r.local?.ids)||JSON.stringify([...r.ids].sort())!==JSON.stringify([...r.local.ids].sort()))return false;
-  if(['FIA-03','FIA-05'].includes(r.id)&&(!Number.isFinite(r.recoveryMs)||r.recoveryMs>120000||r.local.pending!==0||!Array.isArray(r.central?.ids)||JSON.stringify([...r.ids].sort())!==JSON.stringify([...r.central.ids].sort())))return false;
+  const n=r.id==='FIA-04'?1:20;if(!Array.isArray(r.ids)||r.ids.length!==n||new Set(r.ids).size!==n||!Array.isArray(r.local?.ids)||JSON.stringify([...r.ids].sort(compareIds))!==JSON.stringify([...r.local.ids].sort(compareIds)))return false;
+  if(['FIA-03','FIA-05'].includes(r.id)&&(!Number.isFinite(r.recoveryMs)||r.recoveryMs>120000||r.local.pending!==0||!Array.isArray(r.central?.ids)||JSON.stringify([...r.ids].sort(compareIds))!==JSON.stringify([...r.central.ids].sort(compareIds))))return false;
   if(['FIA-01','FIA-02'].includes(r.id)&&r.local.pending!==20)return false;
   if(r.id==='FIA-04'&&r.local.requests?.length!==1)return false;
   return r.id!=='FIA-05'||r.interrupted===true;

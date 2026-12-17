@@ -1,6 +1,7 @@
 import {mkdirSync,writeFileSync} from 'node:fs';
 import {resolve,join} from 'node:path';
 import {execFileSync} from 'node:child_process';
+import {gitBinary} from '../quality/lib/tools.mjs';
 
 // Se ejecuta en Actions. El token no se escribe ni se imprime.
 const token=process.env.SONAR_TOKEN;
@@ -33,5 +34,5 @@ const [measures,gate,analyses]=await Promise.all([
   api('project_analyses/search',{project,branch,ps:100}),
 ]);
 save('issues.json',issues);save('measures.json',measures);save('quality-gate.json',gate);save('analyses.json',analyses);
-save('snapshot.json',{project,branch,date:new Date().toISOString(),exportCommit:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),runUrl:`https://github.com/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}`,issueCount:issues.length,latestAnalysis:analyses.analyses?.[0]});
+save('snapshot.json',{project,branch,date:new Date().toISOString(),exportCommit:execFileSync(gitBinary,['rev-parse','HEAD'],{encoding:'utf8'}).trim(),runUrl:`https://github.com/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}`,issueCount:issues.length,latestAnalysis:analyses.analyses?.[0]});
 console.log(`Evidencia de ${project}, rama ${branch}: ${issues.length} hallazgos abiertos. No se exportan credenciales ni codigo fuente.`);

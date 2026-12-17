@@ -4,6 +4,20 @@ import {readFileSync} from 'node:fs';
 import {serve,json} from './http.js';
 
 const assets={'/':['index.html','text/html'],'/app.js':['app.js','text/javascript'],'/users.js':['users.js','text/javascript'],'/inventory.js':['inventory.js','text/javascript'],'/cashier.js':['cashier.js','text/javascript'],'/checkout.js':['checkout.js','text/javascript'],'/receipt-fields.js':['receipt-fields.js','text/javascript'],'/style.css':['style.css','text/css'],'/cashier.css':['cashier.css','text/css']};
+export function apiRequestTarget(value){
+  if(typeof value!=='string'||!value.startsWith('/api/')||/[\\\s\u0000-\u001f\u007f]/.test(value))throw Error('Ruta de API inválida');
+  const parsed=new URL(value,'http://127.0.0.1');
+  if(parsed.origin!=='http://127.0.0.1'||!parsed.pathname.startsWith('/api/'))throw Error('Ruta de API inválida');
+  return parsed.pathname+parsed.search;
+}
+export function apiResponseHeaders(headers){
+  // La API devuelve JSON y cookies; no reenvía redirecciones ni claves arbitrarias.
+  const selected=Object.create(null);
+  for(const name of ['content-type','cache-control','x-content-type-options','set-cookie']){
+    if(Object.hasOwn(headers,name))selected[name]=headers[name];
+  }
+  return selected;
+}
 export async function startAsyncBox(options={}){
   const {port=3100,...businessOptions}=options;
   // Los flags del ejecutable/runner pueden no ser válidos para un Worker.
@@ -31,11 +45,13 @@ export async function startAsyncBox(options={}){
     // Proxy asíncrono de loopback: no reimplementa autorizaciones ni el dominio.
     // El worker conserva la respuesta solo después del commit; los reintentos
     // siguen usando el requestId persistente del navegador.
+    const target=apiRequestTarget(req.url);
     await new Promise(resolve=>{
-      const headers={...req.headers,host:`127.0.0.1:${workerPort}`};
-      if(headers.origin)headers.origin=`http://127.0.0.1:${workerPort}`;
-      const upstream=request({host:'127.0.0.1',port:workerPort,path:req.url,method:req.method,headers},response=>{
-        res.writeHead(response.statusCode,response.headers);response.pipe(res);response.once('end',resolve);response.once('error',()=>{res.destroy();resolve();});
+      const headers=Object.create(null);headers.host=`127.0.0.1:${workerPort}`;
+      for(const name of ['cookie','content-type','content-length','accept'])if(Object.hasOwn(req.headers,name))headers[name]=req.headers[name];
+      if(req.headers.origin)headers.origin=`http://127.0.0.1:${workerPort}`;
+      const upstream=request({protocol:'http:',hostname:'127.0.0.1',family:4,port:workerPort,path:target,method:req.method,headers},response=>{
+        res.writeHead(response.statusCode,apiResponseHeaders(response.headers));response.pipe(res);response.once('end',resolve);response.once('error',()=>{res.destroy();resolve();});
       });
       upstream.once('error',()=>{if(!res.headersSent)json(res,503,{error:'No se obtuvo respuesta de la caja. Recupera el cobro pendiente antes de iniciar otro.'});else res.destroy();resolve();});
       req.once('aborted',()=>upstream.destroy());res.once('close',()=>{if(!res.writableFinished)upstream.destroy();resolve();});req.pipe(upstream);

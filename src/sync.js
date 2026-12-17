@@ -76,6 +76,9 @@ export class SyncEngine {
     try{const payload=captureInventory(this.db,device,{advance:true}),result=await this.request('/inventory/report',{method:'POST',body:JSON.stringify({payload,signature:sign(payload,this.key)})});if(result.accepted!==true||result.device!==device||result.sequence!==payload.sequence)throw Error('Acuse de inventario inválido');this.state.inventory={lastSuccess:new Date().toISOString(),error:null};return result;}
     catch(e){this.state.inventory={...this.state.inventory,error:e.message};return null;}
   }
-  start() { this.timer=setInterval(()=>this.tick(),5000); this.tick(); }
+  start() {
+    const run=()=>{this.tick().catch(error=>{this.state.running=false;this.state.connected=false;this.state.lastError=error.message;});};
+    this.timer=setInterval(run,5000);run();
+  }
   stop() {clearInterval(this.timer);}
 }
