@@ -66,5 +66,6 @@ jobs:
         with:
           name: sonarcloud-analysis-${{ github.run_id }}-${{ github.run_attempt }}
           path: .scannerwork/report-task.txt
+          include-hidden-files: true
           if-no-files-found: ignore
           retention-days: 30

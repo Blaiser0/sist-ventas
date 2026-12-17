@@ -41,4 +41,10 @@ El nuevo scanner analiza `src`, `public`, `scripts` y `.github`; distingue tests
 
 No se genera cobertura LCOV ni se declara 100 % de cobertura a partir de 16 casos aprobados. Las pruebas de fiabilidad/rendimiento/seguridad conservan su workflow independiente.
 
+## Comprobacion publicada
+
+El push de la correccion disparo [NEXO SonarCloud, corrida 49964526501](https://github.com/Blaiser0/sist-ventas/actions/runs/49964526501), evento `push`. El job rechazo la configuracion incompleta con **Falta SONAR_TOKEN**, como se esperaba. Esto confirma el disparador y el diagnostico de credenciales; NO es un segundo analisis exitoso. La suspension de la organizacion es un bloqueo adicional confirmado en la interfaz de SonarCloud.
+
+Correccion revisable: [PR 2 en borrador](https://github.com/Blaiser0/sist-ventas/pull/2). El workflow de las otras pruebas queda sin cambios.
+
 Referencias oficiales: [GitHub Actions y SonarQube Cloud](https://docs.sonarsource.com/sonarqube-cloud/analyzing-source-code/ci-based-analysis/github-actions-for-sonarcloud), [organizacion suspendida](https://docs.sonarsource.com/sonarqube-cloud/appendices/troubleshooting/#organization-is-suspended), [incompatibilidad entre Automatic Analysis y CI](https://docs.sonarsource.com/sonarqube-cloud/analyzing-source-code/ci-based-analysis/overview-of-integrated-cis).
