@@ -32,6 +32,8 @@ No se modifican el esquema de SQLite, los algoritmos de cifrado, las claves exis
 
 Los tres nuevos casos de `tests/security-hardening.test.js` comprueban que el gateway conserva rutas y cookies legítimas, rechaza destinos ajenos y cabeceras no autorizadas, y registra un rechazo inesperado de sincronización. Las pruebas existentes siguen usando sus aserciones originales.
 
+El primer análisis de las correcciones, revisión `18e6aae`, confirmó 0 defectos de fiabilidad y 16 avisos de seguridad. Incluía dos avisos nuevos en el exportador de evidencias, que inicialmente aceptaba una carpeta como argumento CLI. El exportador ahora acepta únicamente las fases `before` y `after`, con directorios fijos bajo `quality/reports/sonarcloud/`; una cuarta regresión verifica que una ruta arbitraria se rechaza antes de escribir o consultar la red. Este ajuste se analiza de nuevo sin modificar la aplicación de ventas.
+
 ## Comparación reproducible
 
 1. Abrir [Actions](https://github.com/Blaiser0/sist-ventas/actions) y seleccionar **NEXO SonarCloud** del commit integrado en `main`.

@@ -7,7 +7,9 @@ import {gitBinary} from '../quality/lib/tools.mjs';
 const token=process.env.SONAR_TOKEN;
 if(!token)throw new Error('Falta SONAR_TOKEN para consultar la evidencia de SonarCloud');
 const host='https://sonarcloud.io',project='Blaiser0_sist-ventas',branch='main';
-const dir=resolve(process.argv[2]||'quality/reports/sonarcloud');
+const phase=process.argv[2]||'after';
+if(!['before','after'].includes(phase))throw new Error('Fase inválida: usa before o after; no se aceptan rutas de salida');
+const dir=phase==='before'?resolve('quality/reports/sonarcloud/before'):resolve('quality/reports/sonarcloud/after');
 mkdirSync(dir,{recursive:true});
 async function api(path,params){
   const url=new URL('/api/'+path,host);

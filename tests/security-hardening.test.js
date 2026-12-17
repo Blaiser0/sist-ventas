@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {apiRequestTarget,apiResponseHeaders} from '../src/async-box.js';
 import {SyncEngine} from '../src/sync.js';
+import {spawnSync} from 'node:child_process';
 
 test('Gateway: conserva rutas de venta y consulta sin aceptar destinos externos',()=>{
   assert.equal(apiRequestTarget('/api/sales'),'/api/sales');
@@ -25,4 +26,10 @@ test('Sincronizacion: el temporizador registra un rechazo inesperado sin promesa
   engine.start();
   try{await new Promise(resolve=>setImmediate(resolve));assert.equal(engine.state.connected,false);assert.equal(engine.state.lastError,'fallo controlado de prueba');}
   finally{engine.stop();}
+});
+test('Exportador SonarCloud: rechaza rutas CLI antes de escribir archivos o consultar la red',()=>{
+  const result=spawnSync(process.execPath,['scripts/sonarcloud-evidence.mjs','../data'],{env:{...process.env,SONAR_TOKEN:'synthetic-test-token'},encoding:'utf8',windowsHide:true});
+  assert.equal(result.status,1);
+  assert.match(result.stderr,/Fase inválida/);
+  assert.equal(result.stdout,'');
 });

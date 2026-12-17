@@ -33,7 +33,7 @@ jobs:
       - name: Guardar evidencia de referencia de main
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-        run: node scripts/sonarcloud-evidence.mjs quality/reports/sonarcloud/before
+        run: node scripts/sonarcloud-evidence.mjs before
 
       - name: Analizar el proyecto existente y esperar su quality gate
         uses: SonarSource/sonarqube-scan-action@df8fcbf68e4d0aa897a60b23717c13dec6bfe079 # v9.0.0
@@ -49,7 +49,7 @@ jobs:
         if: ${{ always() && steps.credentials.outcome == 'success' }}
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-        run: node scripts/sonarcloud-evidence.mjs quality/reports/sonarcloud/after
+        run: node scripts/sonarcloud-evidence.mjs after
 
       - name: Publicar referencia de la ejecucion
         if: always()
