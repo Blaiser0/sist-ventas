@@ -1,0 +1,37 @@
+import {mkdirSync,writeFileSync} from 'node:fs';
+import {resolve,join} from 'node:path';
+import {execFileSync} from 'node:child_process';
+
+// Se ejecuta en Actions. El token no se escribe ni se imprime.
+const token=process.env.SONAR_TOKEN;
+if(!token)throw new Error('Falta SONAR_TOKEN para consultar la evidencia de SonarCloud');
+const host='https://sonarcloud.io',project='Blaiser0_sist-ventas',branch='main';
+const dir=resolve(process.argv[2]||'quality/reports/sonarcloud');
+mkdirSync(dir,{recursive:true});
+async function api(path,params){
+  const url=new URL('/api/'+path,host);
+  for(const [key,value] of Object.entries(params))url.searchParams.set(key,String(value));
+  const response=await fetch(url,{headers:{Authorization:`Bearer ${token}`},signal:AbortSignal.timeout(45000),redirect:'error'});
+  if(!response.ok)throw new Error(`SonarCloud ${path}: HTTP ${response.status}`);
+  return response.json();
+}
+function save(name,value){
+  const text=JSON.stringify(value,null,2).replaceAll(token,'[redacted]');
+  writeFileSync(join(dir,name),text+'\n');
+}
+const issues=[];
+for(let page=1;;page++){
+  const result=await api('issues/search',{componentKeys:project,branch,resolved:false,ps:500,p:page});
+  if(!Array.isArray(result.issues))throw new Error('Respuesta de issues invalida');
+  issues.push(...result.issues.map(x=>({key:x.key,rule:x.rule,type:x.type,severity:x.severity,impacts:x.impacts,status:x.status,component:x.component,line:x.line,textRange:x.textRange,message:x.message,creationDate:x.creationDate,updateDate:x.updateDate})));
+  if(issues.length>=(result.paging?.total??result.total??issues.length)||result.issues.length===0)break;
+  if(page>=20)throw new Error('Respuesta paginada excede el limite previsto');
+}
+const [measures,gate,analyses]=await Promise.all([
+  api('measures/component',{component:project,branch,metricKeys:'bugs,vulnerabilities,code_smells,security_rating,reliability_rating,coverage,duplicated_lines_density,ncloc,alert_status'}),
+  api('qualitygates/project_status',{projectKey:project,branch}),
+  api('project_analyses/search',{project,branch,ps:100}),
+]);
+save('issues.json',issues);save('measures.json',measures);save('quality-gate.json',gate);save('analyses.json',analyses);
+save('snapshot.json',{project,branch,date:new Date().toISOString(),exportCommit:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),runUrl:`https://github.com/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}`,issueCount:issues.length,latestAnalysis:analyses.analyses?.[0]});
+console.log(`Evidencia de ${project}, rama ${branch}: ${issues.length} hallazgos abiertos. No se exportan credenciales ni codigo fuente.`);
