@@ -9,6 +9,7 @@ writeFileSync(ready,JSON.stringify({port:lab.port,accounts,root:lab.root}),{mode
 let cpu=process.cpuUsage(),last=performance.now();
 const monitor=setInterval(()=>{const now=performance.now(),next=process.cpuUsage();process.send?.({type:'resource',timestamp:Date.now(),cpuPercent:100*((next.user-cpu.user)+(next.system-cpu.system))/1000/(now-last),rssBytes:process.memoryUsage().rss});last=now;cpu=next;},1000);
 async function stop(reason){if(stopping)return;stopping=true;console.error('QUALITY_LAB_STOP '+String(reason));clearInterval(monitor);const local=lab.local();if(local.ids.length){const dir=join(reportRoot,'REN-05');mkdirSync(dir,{recursive:true});writeFileSync(join(dir,'persistence.json'),JSON.stringify({localIds:local.ids,centralIds:lab.remote().ids,pending:local.pending,capturedAt:new Date().toISOString()},null,2));}await lab.close();process.exit();}
-process.on('SIGTERM',stop);process.on('SIGINT',stop);process.on('message',m=>{if(m==='stop')stop();});
+const requestStop=reason=>{stop(reason).catch(error=>{console.error('QUALITY_LAB_STOP_FAILED '+error.message);process.exit(1);});};
+process.on('SIGTERM',requestStop);process.on('SIGINT',requestStop);process.on('message',m=>{if(m==='stop')requestStop(m);});
 // El padre posee el proceso; salir también cuando su IPC se desconecta.
-process.on('disconnect',stop);
+process.on('disconnect',requestStop);

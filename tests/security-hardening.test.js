@@ -1,0 +1,28 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {apiRequestTarget,apiResponseHeaders} from '../src/async-box.js';
+import {SyncEngine} from '../src/sync.js';
+
+test('Gateway: conserva rutas de venta y consulta sin aceptar destinos externos',()=>{
+  assert.equal(apiRequestTarget('/api/sales'),'/api/sales');
+  assert.equal(apiRequestTarget('/api/products/lookup?code=775000001'),'/api/products/lookup?code=775000001');
+  for(const path of ['https://example.invalid/api/sales','//example.invalid/api/sales','/api/../../outside','/api/\\outside','/api/state\r\nX-Test: value'])assert.throws(()=>apiRequestTarget(path));
+});
+test('Gateway: conserva cookies y JSON sin reenviar redirecciones o claves de prototipo',()=>{
+  const input=JSON.parse('{"content-type":"application/json","set-cookie":["pos_test=opaque; HttpOnly; SameSite=Strict"],"location":"https://example.invalid","__proto__":{"polluted":true},"constructor":"unsafe"}');
+  const output=apiResponseHeaders(input);
+  assert.equal(Object.getPrototypeOf(output),null);
+  assert.equal(output['content-type'],'application/json');
+  assert.deepEqual(output['set-cookie'],input['set-cookie']);
+  assert.equal(Object.hasOwn(output,'location'),false);
+  assert.equal(Object.hasOwn(output,'__proto__'),false);
+  assert.equal(Object.hasOwn(output,'constructor'),false);
+  assert.equal({}.polluted,undefined);
+});
+test('Sincronizacion: el temporizador registra un rechazo inesperado sin promesa no controlada',async()=>{
+  const engine=new SyncEngine({},'http://127.0.0.1:1','synthetic-key');
+  engine.tick=async()=>{throw Error('fallo controlado de prueba');};
+  engine.start();
+  try{await new Promise(resolve=>setImmediate(resolve));assert.equal(engine.state.connected,false);assert.equal(engine.state.lastError,'fallo controlado de prueba');}
+  finally{engine.stop();}
+});

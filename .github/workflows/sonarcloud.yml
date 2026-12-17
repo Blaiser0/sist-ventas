@@ -20,6 +20,7 @@ jobs:
           persist-credentials: false
 
       - name: Comprobar autenticacion configurada
+        id: credentials
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         shell: bash
@@ -28,6 +29,11 @@ jobs:
             echo '::error::Falta SONAR_TOKEN. Guardar el token de SonarCloud como secreto de Actions de este repositorio; nunca en el codigo ni en los logs.'
             exit 1
           fi
+
+      - name: Guardar evidencia de referencia de main
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: node scripts/sonarcloud-evidence.mjs quality/reports/sonarcloud/before
 
       - name: Analizar el proyecto existente y esperar su quality gate
         uses: SonarSource/sonarqube-scan-action@df8fcbf68e4d0aa897a60b23717c13dec6bfe079 # v9.0.0
@@ -38,6 +44,12 @@ jobs:
             -Dsonar.scm.revision=${{ github.sha }}
             -Dsonar.qualitygate.wait=true
             -Dsonar.qualitygate.timeout=300
+
+      - name: Guardar resultados de main despues del analisis
+        if: ${{ always() && steps.credentials.outcome == 'success' }}
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: node scripts/sonarcloud-evidence.mjs quality/reports/sonarcloud/after
 
       - name: Publicar referencia de la ejecucion
         if: always()
@@ -68,4 +80,13 @@ jobs:
           path: .scannerwork/report-task.txt
           include-hidden-files: true
           if-no-files-found: ignore
+          retention-days: 30
+
+      - name: Conservar hallazgos y metricas de main
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: sonarcloud-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          path: quality/reports/sonarcloud
+          if-no-files-found: error
           retention-days: 30

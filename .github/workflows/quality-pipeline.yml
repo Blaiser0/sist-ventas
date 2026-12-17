@@ -28,8 +28,12 @@ jobs:
         with:
           node-version: '24.15.0'
           cache: npm
-      - run: npm ci
+      - run: npm ci --ignore-scripts
+      - name: Preparar solo el modulo SQLite fijado en el lockfile
+        run: npm rebuild better-sqlite3-multiple-ciphers
       - run: node quality/run-tests.mjs self
+      - name: Verificar gateway y errores de sincronizacion
+        run: node --test tests/security-hardening.test.js
       - run: node quality/run-tests.mjs reliability
       - name: Publicar siempre evidencia
         if: always()
@@ -56,7 +60,9 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - run: npm ci
+      - run: npm ci --ignore-scripts
+      - name: Preparar solo el modulo SQLite fijado en el lockfile
+        run: npm rebuild better-sqlite3-multiple-ciphers
       - run: bash quality/install-jmeter.sh
       - name: Ejecutar planes independientes
         shell: bash
@@ -88,7 +94,9 @@ jobs:
         with:
           node-version: '24.15.0'
           cache: npm
-      - run: npm ci
+      - run: npm ci --ignore-scripts
+      - name: Preparar solo el modulo SQLite fijado en el lockfile
+        run: npm rebuild better-sqlite3-multiple-ciphers
       - name: SQL, XSS y acceso
         run: node quality/run-tests.mjs security
       - name: Dependencias

@@ -7,13 +7,14 @@ import {join} from 'node:path';
 import {randomBytes} from 'node:crypto';
 import {createLab,until,pause} from '../lib/lab.mjs';
 import {save,provenance,reportRoot} from '../lib/report.mjs';
+import {dockerBinary} from '../lib/tools.mjs';
 const image=process.env.QUALITY_ZAP_IMAGE||'ghcr.io/zaproxy/zaproxy:2.16.1',name='nexo-quality-'+randomBytes(5).toString('hex');let lab,temporary;
 try{
  if(process.platform!=='linux')throw Error('ZAP requiere Linux y Docker con red host en este arnés; no se ejecutó escaneo anónimo alternativo');
- if(spawnSync('docker',['info'],{stdio:'ignore'}).status!==0)throw Error('Docker no disponible');
+ if(spawnSync(dockerBinary,['info'],{stdio:'ignore'}).status!==0)throw Error('Docker no disponible');
  lab=await createLab({sync:false,users:2});const cookie=await lab.login(0),apiKey=randomBytes(24).toString('hex'),tmp=mkdtempSync(join(tmpdir(),'quality-zap-')),envFile=join(tmp,'zap.env');temporary=tmp;
  writeFileSync(envFile,`ZAP_AUTH_HEADER=Cookie\nZAP_AUTH_HEADER_VALUE=${cookie}\nZAP_AUTH_HEADER_SITE=127.0.0.1:${lab.port}\n`,{mode:0o600});
- const run=spawn('docker',['run','--rm','--name',name,'--network','host','--env-file',envFile,image,'zap.sh','-daemon','-host','127.0.0.1','-port','48090','-config','api.key='+apiKey],{stdio:['ignore','ignore','ignore']});run.on('error',()=>{});
+ const run=spawn(dockerBinary,['run','--rm','--name',name,'--network','host','--env-file',envFile,image,'zap.sh','-daemon','-host','127.0.0.1','-port','48090','-config','api.key='+apiKey],{stdio:['ignore','ignore','ignore']});run.on('error',()=>{});
  const api=async(component,type,action,params={})=>{const url=new URL(`http://127.0.0.1:48090/JSON/${component}/${type}/${action}/`);url.search=new URLSearchParams({apikey:apiKey,...params});const res=await fetch(url,{signal:AbortSignal.timeout(15000)});const data=await res.json();if(!res.ok||data.code)throw Error('ZAP API '+action+': '+(data.message||res.status));return data;};
  await until(async()=>{try{return await api('core','view','version');}catch{return false;}},120000);
  const version=(await api('core','view','version')).version;if(version!=='2.16.1')throw Error('Versión ZAP inesperada: '+version);
@@ -36,4 +37,4 @@ try{
  const high=safe.filter(a=>['High','Critical'].includes(a.risk));const post=await lab.request('/api/state',{cookie});if(post.status!==200)throw Error('La sesión no sigue autenticada al finalizar');
  save('SEG-01.json',{...provenance(),id:'SEG-01',status:high.length?'failed':'passed',image,protectedEndpoints:before,authenticatedActiveResponses:protectedSuccess,highUnresolved:high.length,confirmedHigh:0,triage:'No se descartan alertas altas automáticamente. Toda alta sin resolver bloquea el gate.'});if(high.length)process.exitCode=1;
 }catch(error){save('SEG-01.json',{...provenance(),id:'SEG-01',status:'pending',error:error.message});process.exitCode=1;}
-finally{spawnSync('docker',['rm','-f',name],{stdio:'ignore'});await lab?.close();if(temporary?.startsWith(join(tmpdir(),'quality-zap-')))rmSync(temporary,{recursive:true,force:true});}
+finally{spawnSync(dockerBinary,['rm','-f',name],{stdio:'ignore'});await lab?.close();if(temporary?.startsWith(join(tmpdir(),'quality-zap-')))rmSync(temporary,{recursive:true,force:true});}

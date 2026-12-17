@@ -4,11 +4,13 @@ import { mkdirSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { unlinkSync } from 'node:fs';
+const windowsSystem=resolve(process.env.SystemRoot||'C:\\Windows','System32');
+const powershellBinary=resolve(windowsSystem,'WindowsPowerShell','v1.0','powershell.exe');
 
 function dpapi(value, decrypt=false) {
   const operation=decrypt?'Unprotect':'Protect';
   const code=`Add-Type -AssemblyName System.Security; $bytes=[Convert]::FromBase64String([Console]::In.ReadToEnd()); $result=[Security.Cryptography.ProtectedData]::${operation}($bytes,$null,[Security.Cryptography.DataProtectionScope]::CurrentUser); [Console]::Out.Write([Convert]::ToBase64String($result))`;
-  const result=spawnSync('powershell.exe',['-NoProfile','-NonInteractive','-Command',code],{input:value,encoding:'utf8',windowsHide:true});
+  const result=spawnSync(powershellBinary,['-NoProfile','-NonInteractive','-Command',code],{input:value,encoding:'utf8',windowsHide:true});
   if(result.status!==0) throw Error('No se pudo proteger/abrir la clave mediante Windows DPAPI');
   return result.stdout.trim();
 }
@@ -32,9 +34,9 @@ export function databaseKey(root='data') {
 }
 export function restrictFile(path) {
   if(process.platform!=='win32'||!existsSync(path))return;
-  const identity=spawnSync('whoami.exe',[],{encoding:'utf8',windowsHide:true});
+  const identity=spawnSync(resolve(windowsSystem,'whoami.exe'),[],{encoding:'utf8',windowsHide:true});
   if(identity.status!==0)throw Error('No se pudo identificar al usuario de Windows');
-  const result=spawnSync('icacls.exe',[resolve(path),'/inheritance:r','/grant:r',`${identity.stdout.trim()}:(F)`,'*S-1-5-18:(F)'],{encoding:'utf8',windowsHide:true});
+  const result=spawnSync(resolve(windowsSystem,'icacls.exe'),[resolve(path),'/inheritance:r','/grant:r',`${identity.stdout.trim()}:(F)`,'*S-1-5-18:(F)'],{encoding:'utf8',windowsHide:true});
   if(result.status!==0)throw Error('No se pudieron restringir los permisos del archivo local');
 }
 
