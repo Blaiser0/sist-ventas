@@ -1,0 +1,26 @@
+{
+  "date": "2026-11-03 America/Lima",
+  "command": "npm.cmd test",
+  "tests": 59,
+  "passed": 59,
+  "failed": 0,
+  "durationMs": 102370.09,
+  "newCatalogTests": 6,
+  "scope": "Bases temporales, HTTP real entre caja y central; regresión TLS/cifrado y multicaja",
+  "verified": [
+    "Producto y variación de stock en cola transaccional firmada",
+    "Publicación antes de asignaciones y ventas",
+    "Idempotencia tras pérdida de acuse sin duplicar reserva",
+    "Recuperación de productos anteriores desconocidos preservando UUID y firma de venta",
+    "Reconstrucción con ediciones pendientes y ajustes negativos",
+    "Stock independiente por cajero",
+    "Rechazo de firma inválida y código de barras duplicado",
+    "No sobrescribe ediciones concurrentes de catálogo",
+    "Ventas de productos ajenos al conflicto pueden continuar"
+  ],
+  "deployment": "Actualizar central y caja conservando data/config; reiniciar sin reinstalar dependencias",
+  "limitations": [
+    "No se modificaron las ventas reales de laptops remotas durante las pruebas",
+    "No se corrigen automáticamente reservas existentes insuficientes ni conflictos de identidad de producto"
+  ]
+}

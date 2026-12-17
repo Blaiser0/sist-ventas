@@ -1,0 +1,20 @@
+{
+  "online": true,
+  "localSales": 3,
+  "centralSales": 3,
+  "pending": 0,
+  "localDuplicates": 0,
+  "missing": 0,
+  "unexpected": 0,
+  "stockCorrect": true,
+  "boxes": [
+    {
+      "device": "ensayo-caja-01",
+      "sales": 3,
+      "pending": 0,
+      "stock": 99997
+    }
+  ],
+  "elapsedMs": 1739.3842999999997,
+  "passed": true
+}

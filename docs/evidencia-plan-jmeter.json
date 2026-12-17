@@ -1,0 +1,24 @@
+{
+  "date": "2026-11-02 America/Lima",
+  "scope": "Validación corta de preparación del laboratorio y plan; NO son resultados de Ubuntu ni del ensayo de ocho horas",
+  "host": "Windows",
+  "jmeterVersion": "5.6.3",
+  "officialDownloadChecksumVerified": true,
+  "bashSyntaxChecked": true,
+  "xmlLoadedByJMeter": true,
+  "htmlDashboardGenerated": true,
+  "validation": {
+    "boxInstances": 10,
+    "iterationsPerUser": 3,
+    "searches": 30,
+    "sales": 30,
+    "requestErrors": 0,
+    "centralSalesAfterRecovery": 30,
+    "pendingAfterRecovery": 0,
+    "duplicates": 0,
+    "stockCorrect": true
+  },
+  "automatedLabTest": "tests/jmeter-lab.test.js: aprobado; HTTP offline, stock propio, reintento idempotente y recuperación TLS",
+  "ubuntuExecuted": false,
+  "eightHourTestExecuted": false
+}

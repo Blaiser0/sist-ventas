@@ -1,0 +1,14 @@
+import {readFileSync,writeFileSync} from 'node:fs';
+const [jtl,verificationFile,type='search',expectedSearch='0',expectedSales='0']=process.argv.slice(2);if(!jtl||!verificationFile)throw Error('Indica resultados.jtl verificacion.json tipo');
+function csv(text){const rows=[];let row=[],cell='',quoted=false;for(let i=0;i<text.length;i++){const c=text[i];if(c==='"'){if(quoted&&text[i+1]==='"'){cell+='"';i++;}else quoted=!quoted;}else if(c===','&&!quoted){row.push(cell);cell='';}else if(c==='\n'&&!quoted){row.push(cell.replace(/\r$/,''));rows.push(row);row=[];cell='';}else cell+=c;}if(cell||row.length){row.push(cell);rows.push(row);}const head=rows.shift();return rows.filter(r=>r.length===head.length).map(r=>Object.fromEntries(head.map((h,i)=>[h,r[i]])));}
+const samples=csv(readFileSync(jtl,'utf8')),verify=JSON.parse(readFileSync(verificationFile,'utf8'));
+const stats=label=>{const selected=samples.filter(s=>s.label===label),times=selected.map(s=>Number(s.elapsed)).sort((a,b)=>a-b);return {cantidad:times.length,p95Ms:times.length?times[Math.ceil(times.length*.95)-1]:null,maximoMs:times.length?times[times.length-1]:null,errores:selected.filter(s=>s.success!=='true').length};};
+if(!['search','sale','load','recovery','endurance'].includes(type))throw Error('Tipo de prueba desconocido');
+const buscar=stats('BUSCAR'),cobrar=stats('COBRAR'),requiredSearch=['search','load','endurance'].includes(type),requiredSale=type!=='search',operations=samples.filter(s=>['BUSCAR','COBRAR'].includes(s.label)),timestamps=operations.map(s=>Number(s.timeStamp)).sort((a,b)=>a-b),span=timestamps.length?(timestamps.at(-1)-timestamps[0]):0;
+let gap=0;for(let i=1;i<timestamps.length;i++)gap=Math.max(gap,timestamps[i]-timestamps[i-1]);
+const errors=samples.filter(s=>s.success!=='true').length;
+const counts=buscar.cantidad>=Number(expectedSearch)&&cobrar.cantidad>=Number(expectedSales)&&(!requiredSale||cobrar.cantidad===verify.localSales)&&verify.unexpected===0&&verify.localDuplicates===0&&verify.stockCorrect;
+const online=verify.online?verify.pending===0&&verify.missing===0&&verify.centralSales===verify.localSales:verify.pending===verify.localSales&&verify.centralSales===0;
+const approved=errors===0&&counts&&online&&(!requiredSearch||(buscar.cantidad>0&&buscar.p95Ms<=1000))&&(!requiredSale||(cobrar.cantidad>0&&cobrar.maximoMs<=3000))&&(type!=='recovery'||verify.passed===true)&&(type!=='endurance'||(span>=8*3600000&&gap<=90000));
+const result={tipo:type,aprobado:approved,busqueda:buscar,cobro:cobrar,erroresTotales:errors,ventanaMedicionesMs:span,mayorSeparacionEntreMuestrasMs:gap,verificacion:verify,alcance:'HTTP y SQLite en laboratorio aislado, no navegador ni impresión. Carga propuesta, no escala nacional.'};
+writeFileSync(verificationFile.replace(/\.json$/,'.resumen.json'),JSON.stringify(result,null,2));console.log(JSON.stringify(result,null,2));if(!approved)process.exitCode=1;

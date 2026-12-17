@@ -1,0 +1,40 @@
+{
+  "tipo": "load",
+  "aprobado": true,
+  "busqueda": {
+    "cantidad": 3,
+    "p95Ms": 4,
+    "maximoMs": 4,
+    "errores": 0
+  },
+  "cobro": {
+    "cantidad": 3,
+    "p95Ms": 25,
+    "maximoMs": 25,
+    "errores": 0
+  },
+  "erroresTotales": 0,
+  "ventanaMedicionesMs": 84,
+  "mayorSeparacionEntreMuestrasMs": 43,
+  "verificacion": {
+    "online": true,
+    "localSales": 3,
+    "centralSales": 3,
+    "pending": 0,
+    "localDuplicates": 0,
+    "missing": 0,
+    "unexpected": 0,
+    "stockCorrect": true,
+    "boxes": [
+      {
+        "device": "ensayo-caja-01",
+        "sales": 3,
+        "pending": 0,
+        "stock": 99997
+      }
+    ],
+    "elapsedMs": 1739.3842999999997,
+    "passed": true
+  },
+  "alcance": "HTTP y SQLite en laboratorio aislado, no navegador ni impresión. Carga propuesta, no escala nacional."
+}

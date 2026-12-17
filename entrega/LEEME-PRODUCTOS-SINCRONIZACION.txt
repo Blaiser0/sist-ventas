@@ -1,0 +1,21 @@
+CORRECCION DE PRODUCTOS NUEVOS Y VENTAS EN CONFLICTO
+
+El producto se guardaba localmente pero faltaba publicar su catalogo/reserva
+antes de enviar las ventas. Se agrego una cola firmada e idempotente.
+
+1. Detener central y cajas a actualizar con Ctrl+C.
+2. Extraer este ZIP en sus carpetas del proyecto y reemplazar codigo.
+3. CONSERVAR data, config, claves y certificados.
+4. No repetir npm ci ni box:import. No generar otro cobro por la misma venta.
+5. Iniciar primero central y despues cajas con sus mismos comandos.
+6. Recargar con Ctrl+F5. Entrar como Administrador en la caja afectada.
+7. Abrir Productos y pulsar Sincronizar productos y pendientes.
+
+Se recuperan automaticamente productos anteriores desconocidos por central
+cuando hay registro administrativo y sus datos permiten reconstruir la
+reserva. Se reenvian las ventas con sus UUID/firmas originales.
+No se inventa stock para saldos insuficientes reales ni se fusionan codigos
+duplicados. Esos casos mantienen el conflicto para revision.
+
+59 pruebas aprobadas, cero fallos.
+Manual: docs/Correccion_Productos_Sincronizacion.md

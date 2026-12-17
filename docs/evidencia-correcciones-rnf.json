@@ -1,53 +1,53 @@
 {
-  "date": "2026-11-01T23:14:01.828Z",
+  "date": "2026-11-03T21:10:49.777Z",
   "tests": [
     {
       "name": "Cobro idempotente persiste tras reapertura y rechaza contenido diferente",
       "status": "Aprobado",
-      "ms": 1291.1962999999998
+      "ms": 1318.9989
     },
     {
       "name": "Tablas confirmadas inmutables y detección de movimientos alterados",
       "status": "Aprobado",
-      "ms": 57.52399999999989
+      "ms": 57.90260000000012
     },
     {
       "name": "Pérdida HTTP local después del commit: reintento conserva una sola venta",
       "status": "Aprobado",
-      "ms": 374.85350000000017
+      "ms": 379.36339999999996
     },
     {
       "name": "Motor continuo: caída real del listener y recuperación automática de 100 ventas",
       "status": "Aprobado",
-      "ms": 6180.561000000001
+      "ms": 5964.239100000001
     },
     {
       "name": "HTTP: 100 consultas de estado y 30 cierres persistentes con historial",
       "status": "Aprobado",
-      "ms": 679.8159000000005
+      "ms": 491.6816999999992
     },
     {
       "name": "Windows DPAPI: clave recuperable sin archivo de clave en claro",
       "status": "Aprobado",
-      "ms": 1551.3549000000003
+      "ms": 1413.0890999999992
     },
     {
       "name": "Cliente conserva intento tras respuesta perdida y lo recupera sin duplicar",
       "status": "Aprobado",
-      "ms": 102.34269999999924
+      "ms": 56.762399999999616
     },
     {
       "name": "Caja de ensayo: reinicio real conserva venta y no activa sincronización",
       "status": "Aprobado",
-      "ms": 1889.2137999999995
+      "ms": 1836.0632000000005
     }
   ],
-  "continuousRecoveryMs": 5093.3429,
+  "continuousRecoveryMs": 4848.8823,
   "httpPerformance": {
     "queries": 100,
-    "p95ms": 2.1057999999993626,
+    "p95ms": 1.0712000000003172,
     "closings": 30,
-    "maxCloseMs": 7.570799999999508,
+    "maxCloseMs": 6.313700000000608,
     "scope": "API HTTP y SQLite; no incluye renderizado del navegador ni impresión"
   },
   "dpapi": "Protección y recuperación verificadas bajo el usuario Windows actual"

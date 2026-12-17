@@ -1,0 +1,36 @@
+NEXOPOS - PANEL DE ADMINISTRACION CENTRAL
+
+Actualizar el codigo en la laptop servidor, conservando data y config.
+No requiere reinstalar cajas, importar perfiles ni regenerar certificados.
+No hay dependencias nuevas ni migraciones de bases de datos.
+Detener solo la central con Ctrl+C y reiniciarla con su configuracion HTTPS.
+Las cajas pueden continuar vendiendo localmente durante ese reinicio.
+
+En PowerShell, desde la carpeta del proyecto, para la configuracion de red
+identificada actualmente en esta instalacion:
+
+$env:POS_TLS_CERT='data/tls-sucursal-nueva/central.crt'
+$env:POS_TLS_KEY='data/tls-sucursal-nueva/central.key'
+$env:CENTRAL_HOST='0.0.0.0'
+$env:CENTRAL_PORT='4100'
+npm run central
+
+En la laptop servidor abrir:
+https://127.0.0.1:4100/admin/
+
+En otra laptop, si sigue siendo la IP configurada del servidor:
+https://192.168.1.6:4100/admin/
+
+Usar administrador registrado en la central.
+Credenciales iniciales, SOLO si no se cambiaron: admin / Admin2026!
+No requiere abrir sucursal-red-caja-01 ni sucursal-red-caja-02.
+
+El navegador debe confiar en la CA publica de esa central y la direccion
+debe estar incluida en el certificado. Ver docs/Panel_Central.md.
+No se ha desactivado HTTPS ni se han copiado claves al navegador.
+
+Incluye resumen de cadena, historial y filtros, reportes CSV, inventarios
+por caja y gestion de usuarios compartidos. Las ventas aun offline aparecen
+al sincronizar; los inventarios remotos llevan fecha del ultimo reporte.
+
+Pruebas: 40 aprobadas, cero fallos.

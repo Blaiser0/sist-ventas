@@ -1,0 +1,27 @@
+{
+  "date": "2026-11-01 America/Lima",
+  "command": "npm.cmd test",
+  "tests": 48,
+  "passed": 48,
+  "failed": 0,
+  "durationMs": 84212.6928,
+  "verified": [
+    "Activación de SuperAdmin conserva contraseña, ventas, firmas, pendientes y reserva",
+    "SuperAdmin gestiona y recupera Administradores y Cajeros",
+    "Relación obligatoria y aislamiento de cajeros por Administrador",
+    "Cuentas compartidas creadas desde una caja y acceso por distintos roles en una laptop",
+    "Inventarios por usuario y caja, asignaciones firmadas e idempotentes",
+    "Venta de un cajero no descuenta stock ni muestra historial de otro",
+    "Asignaciones enviadas antes que ventas; recuperación offline tras reinicio",
+    "Directorio firmado de bajas y recuperación",
+    "HTTPS, cifrado y regresión multicaja de diez procesos"
+  ],
+  "rollout": "Actualizar central y todas las cajas antes de activar con npm run superadmin -- --username admin",
+  "limitations": [
+    "No se modificaron las cuentas ni se activó la nueva modalidad en las bases reales durante las pruebas",
+    "Reservas por cajero y caja: no se duplica inventario al ingresar en otra laptop",
+    "Las cuentas exclusivamente locales anteriores requieren publicación explícita para gestión central",
+    "Las cajas offline aplican cambios de permisos cuando descargan el directorio",
+    "Pruebas ejecutadas en una computadora, no en laptops físicas independientes"
+  ]
+}

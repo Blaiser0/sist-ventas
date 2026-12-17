@@ -1,10 +1,10 @@
 {
-  "date": "2026-11-01T23:14:45.866Z",
+  "date": "2026-11-03T21:09:49.436Z",
   "status": "Aprobado",
   "physicalMachines": 1,
   "boxProcesses": 10,
   "branches": 2,
-  "recoveryMs": 4943.869099999996,
+  "recoveryMs": 4905.055499999995,
   "offlineSales": 100,
   "onlineSales": 10,
   "centralSales": 110,

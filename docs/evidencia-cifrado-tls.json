@@ -1,5 +1,5 @@
 {
-  "date": "2026-11-01T23:13:54.871Z",
+  "date": "2026-11-03T21:10:32.189Z",
   "tests": [
     {
       "name": "Base persistente cifrada: SQLite normal, clave ausente y clave errónea rechazados",

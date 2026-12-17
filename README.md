@@ -1,5 +1,13 @@
 # Nexo · Punto de venta Offline-First
 
+**Corrección de productos nuevos:** catálogo y ajustes se publican mediante cola firmada antes de asignaciones y ventas. Incluye recuperación conservadora de ventas anteriores por productos desconocidos. Actualizar central y cajas conservando datos/configuración; sin dependencias nuevas. Ver [Correccion_Productos_Sincronizacion.md](docs/Correccion_Productos_Sincronizacion.md). Regresión: **59 pruebas aprobadas**.
+
+**Cinco ensayos con JMeter en Ubuntu:** plan HTTP listo, laboratorio aislado con stock por usuario, reportes HTML y monitor de recursos. Instalación y comandos de las cinco pruebas: [JMeter_Ubuntu_Paso_a_Paso.md](docs/JMeter_Ubuntu_Paso_a_Paso.md). Los resultados de preparación en Windows no sustituyen las mediciones que deben obtenerse en Ubuntu ni el ensayo real de ocho horas.
+
+**SuperAdmin e inventarios por Cajero:** se agregó el tercer rol, responsables de cajeros, bajas/recuperación y stock independiente por usuario y caja. Actualizar todos los equipos antes de activar con `npm run superadmin -- --username admin` en la central; conserva contraseña, ventas y existencias previas como reserva. Instrucciones: [SuperAdmin_Inventarios_Usuarios.md](docs/SuperAdmin_Inventarios_Usuarios.md).
+
+**Panel central:** iniciar la central con su configuración HTTPS existente y abrir `https://127.0.0.1:4100/admin/` (o la IP/DNS del servidor). Inicio de sesión independiente de las cajas, ventas consolidadas y filtros, reportes, inventarios y usuarios. Ver [Panel_Central.md](docs/Panel_Central.md) para acceso desde otras laptops y confianza del certificado.
+
 **Interfaz administrativa (01/11/2026):** oculta Punto de venta, retira el bloque ISO/IEC de Reportes e incorpora inventarios reportados por caja y cajero, con fechas, diferencias frente a central y caché offline. Ver [Inventario_Administrador.md](docs/Inventario_Administrador.md). Para varias laptops se debe actualizar central y todas las cajas conservando `data` y `config`.
 
 **Comprobantes (01/11/2026):** Punto de venta permite Boleta de venta (nombre/DNI opcionales) y Factura (al menos nombre o RUC). Guarda e imprime los datos como comprobantes internos sin validez tributaria. Ver [Comprobantes.md](docs/Comprobantes.md). Regresión completa: **34 pruebas aprobadas**.

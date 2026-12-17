@@ -1,0 +1,74 @@
+{
+  "online": true,
+  "localSales": 30,
+  "centralSales": 30,
+  "pending": 0,
+  "localDuplicates": 0,
+  "missing": 0,
+  "unexpected": 0,
+  "stockCorrect": true,
+  "boxes": [
+    {
+      "device": "ensayo-caja-01",
+      "sales": 3,
+      "pending": 0,
+      "stock": 99997
+    },
+    {
+      "device": "ensayo-caja-02",
+      "sales": 3,
+      "pending": 0,
+      "stock": 99997
+    },
+    {
+      "device": "ensayo-caja-03",
+      "sales": 3,
+      "pending": 0,
+      "stock": 99997
+    },
+    {
+      "device": "ensayo-caja-04",
+      "sales": 3,
+      "pending": 0,
+      "stock": 99997
+    },
+    {
+      "device": "ensayo-caja-05",
+      "sales": 3,
+      "pending": 0,
+      "stock": 99997
+    },
+    {
+      "device": "ensayo-caja-06",
+      "sales": 3,
+      "pending": 0,
+      "stock": 99997
+    },
+    {
+      "device": "ensayo-caja-07",
+      "sales": 3,
+      "pending": 0,
+      "stock": 99997
+    },
+    {
+      "device": "ensayo-caja-08",
+      "sales": 3,
+      "pending": 0,
+      "stock": 99997
+    },
+    {
+      "device": "ensayo-caja-09",
+      "sales": 3,
+      "pending": 0,
+      "stock": 99997
+    },
+    {
+      "device": "ensayo-caja-10",
+      "sales": 3,
+      "pending": 0,
+      "stock": 99997
+    }
+  ],
+  "elapsedMs": 5234.118999999999,
+  "passed": true
+}

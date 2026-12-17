@@ -1,0 +1,31 @@
+NEXOPOS - SUPERADMIN Y STOCK INDEPENDIENTE POR CAJERO
+
+1. Actualizar servidor y TODAS las cajas con este paquete.
+   Conservar data y config. No copiar bases entre laptops ni regenerar claves.
+2. Detener/reiniciar procesos para cargar el codigo actualizado.
+3. Solo en servidor, antes de iniciar la nueva modalidad:
+
+   npm run superadmin -- --username admin
+
+   La cuenta admin de la CENTRAL pasa a SuperAdmin y conserva su contrasena.
+   No ejecutar este comando en las cajas.
+4. Reiniciar central con sus mismas variables TLS y puerto.
+5. En el panel central, entrar como admin y crear un Administrador.
+   Crear Cajeros eligiendo su Administrador responsable.
+6. Reiniciar las cajas con sus mismos archivos --config, dejar conectar y
+   recargar el navegador con Ctrl+F5.
+7. En la laptop caja, entrar como el Administrador compartido, ir a Inventario
+   y asignar unidades a sus Cajeros. Cerrar sesion y entrar como el Cajero.
+
+El stock anterior se conserva como reserva; no se duplica por cada usuario.
+Cada nuevo Cajero empieza con cero hasta que le asignen unidades.
+Las asignaciones y ventas son independientes por cajero y laptop.
+El mismo cajero en otra laptop necesita unidades asignadas en esa otra caja.
+
+SuperAdmin puede crear/modificar/dar de baja/recuperar Administradores y Cajeros.
+Cada Administrador solo gestiona sus Cajeros. Las cuentas de baja mantienen
+historial, contrasena e inventario. La recuperacion usa el mismo usuario.
+Las cuentas nuevas son compartidas; para las antiguas exclusivamente locales,
+publicarlas explicitamente antes de gestionarlas desde la central.
+
+Manual completo: docs/SuperAdmin_Inventarios_Usuarios.md

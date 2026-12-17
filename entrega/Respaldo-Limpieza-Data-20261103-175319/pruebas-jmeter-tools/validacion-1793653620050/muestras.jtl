@@ -1,0 +1,11 @@
+timeStamp,elapsed,label,responseCode,responseMessage,threadName,dataType,success,failureMessage,bytes,sentBytes,grpThreads,allThreads,URL,Latency,IdleTime,Connect
+1793653624856,400,PREPARAR,200,OK,Cajeros / cajas 1-1,text,true,,0,0,1,1,null,0,0,0
+1793653625301,64,LOGIN,200,OK,Cajeros / cajas 1-1,text,true,,404,228,1,1,http://127.0.0.1:43101/api/login,62,0,16
+1793653625466,4,BUSCAR,200,OK,Cajeros / cajas 1-1,text,true,,377,277,1,1,http://127.0.0.1:43101/api/products/lookup?code=775000001,4,0,0
+1793653625494,25,COBRAR,201,Created,Cajeros / cajas 1-1,text,true,,663,387,1,1,http://127.0.0.1:43101/api/sales,25,0,0
+1793653625535,1,PREPARAR,200,OK,Cajeros / cajas 1-1,text,true,,0,0,1,1,null,0,0,0
+1793653625537,2,BUSCAR,200,OK,Cajeros / cajas 1-1,text,true,,376,277,1,1,http://127.0.0.1:43101/api/products/lookup?code=775000001,2,0,0
+1793653625541,4,COBRAR,201,Created,Cajeros / cajas 1-1,text,true,,663,387,1,1,http://127.0.0.1:43101/api/sales,4,0,0
+1793653625546,0,PREPARAR,200,OK,Cajeros / cajas 1-1,text,true,,0,0,1,1,null,0,0,0
+1793653625547,2,BUSCAR,200,OK,Cajeros / cajas 1-1,text,true,,376,277,1,1,http://127.0.0.1:43101/api/products/lookup?code=775000001,2,0,0
+1793653625550,4,COBRAR,201,Created,Cajeros / cajas 1-1,text,true,,663,387,1,1,http://127.0.0.1:43101/api/sales,4,0,0
