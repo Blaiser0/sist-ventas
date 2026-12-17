@@ -2,8 +2,12 @@
   "id": "NEXO-SEC-2026-12-17",
   "project": "Blaiser0_sist-ventas",
   "branch": "main",
+  "analysisReference": {
+    "run": "50179757412",
+    "commit": "b1ea333d18e63efe3cb4b35b15515a34df395f19"
+  },
   "authorization": "Petición del propietario: corregir avisos y marcar falsos positivos con justificación en SonarCloud.",
-  "scope": "13 hallazgos concretos revisados; ningún hallazgo futuro ni selección global por regla. La contraseña fija se corrige en código y no se clasifica como falso positivo.",
+  "scope": "12 hallazgos vigentes y concretos revisados; ningún hallazgo futuro ni selección global por regla. La contraseña fija y los avisos originales que ya cerró el análisis no se clasifican como falsos positivos.",
   "sourceHashes": {
     "quality/gate.mjs": "e43485cf99fa4f45cc1ceb153872a6e435f4d9a25dbc513f2342ee676e677659",
     "quality/lib/ready.mjs": "367b3b977eaa6655404649085c399d89a402862066f42a9351af8cc6bf0b461a",
@@ -16,6 +20,24 @@
     "src/user-management.js": "669f86341358242cd10776130ea6b9b24ffbc1bbe781c2afd06a42709f924e61"
   },
   "findings": [
+    {
+      "key": "AaKGQ04rw_mP25as8B-P",
+      "rule": "jssecurity:S8707",
+      "file": "quality/lib/ready.mjs",
+      "originalLine": 9,
+      "reason": "Falso positivo: la operación marcada es la canonicalización utilizada para validar el confinamiento, no una lectura de contenido ni una escritura elegida por el usuario. labReadyFile exige ready.json dentro de una carpeta quality-perf-* directamente bajo el directorio temporal real. Rechaza enlaces y compara el padre canonicalizado con tmpdir. Solo después devuelve el nombre fijo al arnés, que crea los archivos mediante wx. Un nombre o padre ajeno provoca un error antes de crear el laboratorio.",
+      "evidence": "quality/lib/ready.mjs y quality/lib/server.mjs; tests/security-hardening.test.js prueba un directorio temporal válido y rechaza otro nombre de archivo, una carpeta no reservada y el escape al padre. REN-01 y REN-05 aprobaron con ese guard en Actions 50178557882.",
+      "boundary": "Argumento IPC interno del arnés, validado contra un directorio temporal real; no parámetro HTTP, lectura de secretos ni proceso elevado."
+    },
+    {
+      "key": "AaKGQ04yw_mP25as8B-Q",
+      "rule": "javascript:S5332",
+      "file": "quality/security/browser.mjs",
+      "originalLine": 18,
+      "reason": "Falso positivo respecto a transmisión remota insegura: esta URL HTTP pertenece exclusivamente al puerto temporal de Chrome DevTools en loopback, no al servidor central. localDevTools valida protocolo ws, hostname literal de loopback y puerto; rechaza credenciales y el WebSocket de respuesta debe conservar host y puerto. fetch rechaza redirecciones. El servicio DevTools local no ofrece HTTPS en esta configuración.",
+      "evidence": "tests/security-hardening.test.js: DevTools rechaza hosts, protocolos y puertos ajenos; SEG-02 ejecuta la comprobación real con Chromium. TLS de la central no se modifica.",
+      "boundary": "Solo proceso de navegador temporal de laboratorio en la misma máquina; nunca red LAN/Internet ni endpoint de sincronización."
+    },
     {
       "key": "AaKCJZJwSlOcbkbXuJL_",
       "rule": "jssecurity:S8707",
@@ -78,33 +100,6 @@
       "reason": "Falso positivo de path traversal al escribir gate.json: el argumento es el directorio explícito de reportes elegido por el operador. En Actions el workflow versionado pasa quality/reports/downloaded; las filas JSON no controlan la ruta de salida. Los procesos locales tienen los mismos permisos que quien los ejecuta. La libertad de seleccionar una carpeta de informes no evita ningún control de aislamiento previsto; no es un endpoint web.",
       "evidence": "quality/gate.mjs: root procede del CLI y gate.json tiene nombre constante; quality/self/self.test.mjs conserva el rechazo de evidencias inválidas, ausentes o de distintos commits.",
       "boundary": "Evaluador local de evidencias con directorio indicado por el operador y sin privilegios añadidos; no contenido de reportes como ruta."
-    },
-    {
-      "key": "AaKCJZLxSlOcbkbXuJMJ",
-      "rule": "jssecurity:S8707",
-      "file": "quality/lib/server.mjs",
-      "originalLine": 7,
-      "reason": "Falso positivo tras verificar el confinamiento: el argumento CLI no se usa directamente para escribir el CSV privado de cuentas temporales. labReadyFile exige el nombre ready.json dentro de una subcarpeta quality-perf-* del directorio temporal real, rechaza enlaces y verifica su padre con realpath. La escritura utiliza flag wx para impedir sobrescrituras. Si falla, el laboratorio se cierra. El padre crea una carpeta nueva mediante mkdtemp.",
-      "evidence": "quality/lib/ready.mjs y tests/security-hardening.test.js: admite la carpeta reservada y rechaza otro nombre, otra carpeta y escape al padre. quality/performance/run.mjs crea el directorio temporal.",
-      "boundary": "IPC interno del arnés de rendimiento; sin parámetros web, sin permisos elevados y con confinamiento y creación exclusiva."
-    },
-    {
-      "key": "AaKCJZLxSlOcbkbXuJMI",
-      "rule": "jssecurity:S8707",
-      "file": "quality/lib/server.mjs",
-      "originalLine": 8,
-      "reason": "Falso positivo tras verificar el confinamiento: el argumento CLI no se usa directamente para escribir el JSON de disponibilidad. labReadyFile exige el nombre ready.json dentro de una subcarpeta quality-perf-* del directorio temporal real, rechaza enlaces y verifica su padre con realpath. La escritura utiliza flag wx para impedir sobrescrituras. Si falla, el laboratorio se cierra. El padre crea una carpeta nueva mediante mkdtemp.",
-      "evidence": "quality/lib/ready.mjs y tests/security-hardening.test.js: admite la carpeta reservada y rechaza otro nombre, otra carpeta y escape al padre. quality/performance/run.mjs crea el directorio temporal.",
-      "boundary": "IPC interno del arnés de rendimiento; sin parámetros web, sin permisos elevados y con confinamiento y creación exclusiva."
-    },
-    {
-      "key": "AaKCJZL7SlOcbkbXuJMN",
-      "rule": "javascript:S5332",
-      "file": "quality/security/browser.mjs",
-      "originalLine": 13,
-      "reason": "Falso positivo respecto a transmisión remota insegura: esta URL HTTP pertenece exclusivamente al puerto temporal de Chrome DevTools en loopback, no al servidor central. localDevTools valida protocolo ws, hostname literal de loopback y puerto; rechaza credenciales y el WebSocket de respuesta debe conservar host y puerto. fetch rechaza redirecciones. El servicio DevTools local no ofrece HTTPS en esta configuración.",
-      "evidence": "tests/security-hardening.test.js: DevTools rechaza hosts, protocolos y puertos ajenos; SEG-02 ejecuta la comprobación real con Chromium. TLS de la central no se modifica.",
-      "boundary": "Solo proceso de navegador temporal de laboratorio en la misma máquina; nunca red LAN/Internet ni endpoint de sincronización."
     },
     {
       "key": "AaIPx5LG3IFU4p7Cvq-U",

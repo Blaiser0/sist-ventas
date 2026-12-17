@@ -10,7 +10,7 @@ if(!['--apply','--check'].includes(process.argv[2])||process.argv.length!==3)thr
 if(apply&&(process.env.GITHUB_ACTIONS!=='true'||process.env.GITHUB_REF!=='refs/heads/main'||process.env.GITHUB_EVENT_NAME!=='workflow_dispatch'))throw Error('Aplicación permitida solo mediante ejecución manual de main en Actions');
 const token=process.env.SONAR_TOKEN;if(!token)throw Error('Falta SONAR_TOKEN; nunca se solicita ni imprime el token');
 const review=JSON.parse(readFileSync(new URL('../quality/sonarcloud-reviewed-findings.json',import.meta.url),'utf8'));
-if(review.project!==sonarProject||review.branch!=='main'||review.findings.length!==13||new Set(review.findings.map(x=>x.key)).size!==13)throw Error('Manifiesto de revisión inválido');
+if(review.project!==sonarProject||review.branch!=='main'||review.findings.length!==12||new Set(review.findings.map(x=>x.key)).size!==12)throw Error('Manifiesto de revisión inválido');
 if(review.findings.some(item=>!Object.hasOwn(review.sourceHashes,item.file)))throw Error('Hallazgo sin hash del archivo revisado');
 const commit=execFileSync(gitBinary,['rev-parse','HEAD'],{encoding:'utf8'}).trim();
 for(const [file,expected] of Object.entries(review.sourceHashes)){
