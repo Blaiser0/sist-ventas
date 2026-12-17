@@ -31,10 +31,18 @@ for(let page=1;;page++){
   if(page>=20)throw new Error('Respuesta paginada excede el limite previsto');
 }
 const [measures,gate,analyses]=await Promise.all([
-  api('measures/component',{component:project,branch,metricKeys:'bugs,vulnerabilities,code_smells,security_rating,reliability_rating,coverage,duplicated_lines_density,ncloc,alert_status'}),
+  api('measures/component',{component:project,branch,metricKeys:'bugs,vulnerabilities,code_smells,security_rating,reliability_rating,coverage,new_coverage,lines_to_cover,uncovered_lines,conditions_to_cover,uncovered_conditions,new_lines_to_cover,new_uncovered_lines,new_conditions_to_cover,new_uncovered_conditions,duplicated_lines_density,ncloc,alert_status'}),
   api('qualitygates/project_status',{projectKey:project,branch}),
   api('project_analyses/search',{project,branch,ps:100}),
 ]);
 save('issues.json',issues);save('measures.json',measures);save('quality-gate.json',gate);save('analyses.json',analyses);
+const coverageFiles=[];
+for(let page=1;;page++){
+ const result=await api('measures/component_tree',{component:project,branch,qualifiers:'FIL',metricKeys:'coverage,lines_to_cover,uncovered_lines,conditions_to_cover,uncovered_conditions,new_coverage,new_lines_to_cover,new_uncovered_lines,new_conditions_to_cover,new_uncovered_conditions',ps:500,p:page});
+ coverageFiles.push(...(result.components||[]).map(x=>({path:x.path,qualifier:x.qualifier,measures:x.measures})));
+ if(coverageFiles.length>=(result.paging?.total??coverageFiles.length)||!result.components?.length)break;
+ if(page>=20)throw Error('Demasiados archivos de cobertura');
+}
+save('coverage-files.json',coverageFiles);
 save('snapshot.json',{project,branch,date:new Date().toISOString(),exportCommit:execFileSync(gitBinary,['rev-parse','HEAD'],{encoding:'utf8'}).trim(),runUrl:`https://github.com/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}`,issueCount:issues.length,latestAnalysis:analyses.analyses?.[0]});
 console.log(`Evidencia de ${project}, rama ${branch}: ${issues.length} hallazgos abiertos. No se exportan credenciales ni codigo fuente.`);
